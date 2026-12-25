@@ -16,7 +16,7 @@ dependencies {
 
     implementation(libs.klibs.mikro.core)
     implementation(libs.kotlin.coroutines.core)
-    implementation(libs.kotlin.serialization.json)
+    implementation(libs.kotlin.json.serialization)
     implementation(libs.minecraft.astralibs.core)
 
     testFixturesImplementation(libs.klibs.mikro.core)

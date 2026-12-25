@@ -18,7 +18,7 @@ dependencies {
     implementation(libs.kotlin.coroutines.core)
     implementation(libs.kotlin.datetime)
     implementation(libs.minecraft.astralibs.core)
-    implementation(libs.minecraft.astralibs.core.neoforge)
+    implementation(libs.minecraft.astralibs.neoforge.core)
     implementation(libs.minecraft.kyori.gson)
     implementation(libs.minecraft.kyori.legacy)
     implementation(libs.minecraft.kyori.plain)
