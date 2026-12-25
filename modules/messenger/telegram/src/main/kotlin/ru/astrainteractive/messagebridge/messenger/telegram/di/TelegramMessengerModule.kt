@@ -71,7 +71,7 @@ class TelegramMessengerModule(
         .distinctUntilChanged()
         .flatMapLatest { proxy ->
             callbackFlow {
-                val okHttpClient = createOkHttpClient(proxy)
+                val okHttpClient = buildOkHttpClient(proxy)
                 send(okHttpClient)
 
                 awaitClose {
@@ -90,21 +90,14 @@ class TelegramMessengerModule(
             .distinctUntilChanged(),
         flow2 = okHttpClientFlow,
         transform = { tgConfig, okHttpClient ->
-            val client = OkHttpTelegramClient(
-                okHttpClient,
-                tgConfig.token
-            )
+            val client = OkHttpTelegramClient(okHttpClient, tgConfig.token)
             client
         }
     ).shareIn(coreModule.ioScope, SharingStarted.Eagerly, 1)
 
-    private val relayedMessageCache = TelegramRelayedMessageCache(
-        configKrate = coreModule.configKrate
-    )
+    private val relayedMessageCache = TelegramRelayedMessageCache(configKrate = coreModule.configKrate)
 
-    private val messageSender = TelegramMessageSender(
-        telegramClientFlow = telegramClientFlow,
-    )
+    private val messageSender = TelegramMessageSender(telegramClientFlow = telegramClientFlow)
 
     private val telegramMessageController = TelegramBEventConsumer(
         configKrate = coreModule.configKrate,
@@ -116,9 +109,7 @@ class TelegramMessengerModule(
 
     val bEventConsumer: BEventConsumer = telegramMessageController
 
-    private val authorMapper = TelegramAuthorMapper(
-        translationKrate = coreModule.translationKrate,
-    )
+    private val authorMapper = TelegramAuthorMapper(translationKrate = coreModule.translationKrate)
 
     private val replyMapper = TelegramReplyMapper(
         configKrate = coreModule.configKrate,
@@ -165,13 +156,9 @@ class TelegramMessengerModule(
         ),
     )
 
-    val lifecycle = Lifecycle.Lambda(
-        onDisable = {
-            telegramMessageController.cancel()
-        }
-    )
+    val lifecycle = Lifecycle.Lambda(onDisable = { telegramMessageController.cancel() })
 
-    private fun createOkHttpClient(proxy: PluginConfiguration.Proxy?): OkHttpClient {
+    private fun buildOkHttpClient(proxy: PluginConfiguration.Proxy?): OkHttpClient {
         val builder = OkHttpClient.Builder()
             .connectTimeout(CONNECT_TIMEOUT.toJavaDuration())
             .writeTimeout(WRITE_TIMEOUT.toJavaDuration())
@@ -225,10 +212,10 @@ class TelegramMessengerModule(
                     } finally {
                         pollerExecutor.shutdownNow()
                     }
-                }.retryWhen { throwable, _ ->
-                    if (throwable !is TelegramApiException) return@retryWhen false
+                }.retryWhen { t, _ ->
+                    if (t !is TelegramApiException) return@retryWhen false
                     val retryDelay = registrationBackOff.nextBackOffMillis().milliseconds
-                    warn { "#bridgeBotFlow could not register bot, retrying in $retryDelay: ${throwable.message}" }
+                    warn { "#bridgeBotFlow could not register bot, retrying in $retryDelay: ${t.message}" }
                     delay(retryDelay)
                     true
                 }

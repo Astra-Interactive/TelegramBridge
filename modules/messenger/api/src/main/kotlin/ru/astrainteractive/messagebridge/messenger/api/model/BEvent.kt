@@ -14,39 +14,52 @@ sealed interface BEvent {
 @Serializable
 @SerialName("PlayerDeathMessageEvent")
 data class PlayerDeathBEvent(
+    @SerialName("name")
     val name: String,
+    @SerialName("uuid")
     val uuid: String,
+    @SerialName("cause")
     val cause: String? = null
 ) : BEvent {
+    @SerialName("from")
     override val from: MessageFrom = MessageFrom.MINECRAFT
 }
 
 @Serializable
 @SerialName("PlayerJoinedMessageEvent")
 data class PlayerJoinedBEvent(
+    @SerialName("name")
     val name: String,
+    @SerialName("uuid")
     val uuid: String,
+    @SerialName("hasPlayedBefore")
     val hasPlayedBefore: Boolean
 ) : BEvent {
+    @SerialName("from")
     override val from: MessageFrom = MessageFrom.MINECRAFT
 }
 
 @Serializable
 @SerialName("PlayerLeaveMessageEvent")
 data class PlayerLeaveBEvent(
+    @SerialName("name")
     val name: String,
+    @SerialName("uuid")
     val uuid: String
 ) : BEvent {
+    @SerialName("from")
     override val from: MessageFrom = MessageFrom.MINECRAFT
 }
 
 @Serializable
 data object ServerClosedBEvent : BEvent {
+    @SerialName("from")
     override val from: MessageFrom = MessageFrom.MINECRAFT
 }
 
 @Serializable
 data object ServerOpenBEvent : BEvent {
+    @SerialName("from")
     override val from: MessageFrom = MessageFrom.MINECRAFT
 }
 
@@ -62,45 +75,68 @@ sealed interface Text : BEvent {
 
     @Serializable
     data class Reply(
+        @SerialName("author")
         val author: String,
-        val authorId: Long?,
+        @SerialName("authorId")
+        val authorId: AuthorId?,
+        @SerialName("text")
         val text: String,
+        @SerialName("target")
         val target: MessageRef?
     )
 
     @Serializable
     @SerialName("TelegramTextMessageEvent")
     data class Telegram(
+        @SerialName("author")
         override val author: String,
+        @SerialName("text")
         override val text: String,
-        val authorId: Long,
+        @SerialName("authorId")
+        val authorId: AuthorId,
+        @SerialName("reply")
         override val reply: Reply?,
+        @SerialName("ref")
         override val ref: MessageRef.Telegram
     ) : Text {
+        @SerialName("from")
         override val from: MessageFrom = MessageFrom.TELEGRAM
     }
 
     @Serializable
     @SerialName("DiscordTextMessageEvent")
     data class Discord(
+        @SerialName("author")
         override val author: String,
+        @SerialName("text")
         override val text: String,
-        val authorId: Long,
+        @SerialName("authorId")
+        val authorId: AuthorId,
+        @SerialName("reply")
         override val reply: Reply?,
+        @SerialName("ref")
         override val ref: MessageRef.Discord
     ) : Text {
+        @SerialName("from")
         override val from: MessageFrom = MessageFrom.DISCORD
     }
 
     @Serializable
     @SerialName("MinecraftTextMessageEvent")
     data class Minecraft(
+        @SerialName("author")
         override val author: String,
+        @SerialName("uuid")
         val uuid: String,
+        @SerialName("text")
         override val text: String,
+        @SerialName("ref")
         override val ref: MessageRef.Minecraft
     ) : Text {
+        @SerialName("from")
         override val from: MessageFrom = MessageFrom.MINECRAFT
+
+        @SerialName("reply")
         override val reply: Reply? = null
     }
 }

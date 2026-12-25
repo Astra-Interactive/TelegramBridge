@@ -29,6 +29,7 @@ import ru.astrainteractive.messagebridge.messenger.api.memory.InMemoryBEventChan
 import ru.astrainteractive.messagebridge.messenger.api.model.ServerClosedBEvent
 import ru.astrainteractive.messagebridge.messenger.api.model.ServerOpenBEvent
 import ru.astrainteractive.messagebridge.messenger.discord.di.JdaMessengerModule
+import ru.astrainteractive.messagebridge.messenger.discord.di.JdaRestModule
 import ru.astrainteractive.messagebridge.messenger.forge.di.ForgeMessengerModule
 import ru.astrainteractive.messagebridge.messenger.telegram.di.TelegramMessengerModule
 import java.io.File
@@ -53,6 +54,8 @@ internal class RootModule(
 
     private val discordMemberLeaves = Channel<DiscordMemberLeave>(Channel.UNLIMITED)
 
+    private val jdaRestModule = JdaRestModule()
+
     val commandModule by lazy {
         CommandModule(
             coreModule = coreModule,
@@ -70,15 +73,13 @@ internal class RootModule(
             coreModule = coreModule,
             addLinkRole = luckPermsModule.linkRoleRepository::addLinkRole,
             removeLinkedRole = luckPermsModule.linkRoleRepository::removeLinkedRole,
-            memberLeaves = discordMemberLeaves.receiveAsFlow()
+            memberLeaves = discordMemberLeaves.receiveAsFlow(),
+            restActionAwaiter = jdaRestModule.restActionAwaiter
         )
     }
 
     val forgeMessengerModule by lazy {
-        ForgeMessengerModule(
-            coreModule = coreModule,
-            bEventChannel = bEventChannel,
-        )
+        ForgeMessengerModule(coreModule = coreModule, bEventChannel = bEventChannel)
     }
 
     val jdaEventModule by lazy {
@@ -88,7 +89,8 @@ internal class RootModule(
             messageInterceptors = listOf(linkModule.discordLinkInterceptor),
             authorResolver = linkModule.discordAuthorResolver,
             memberLeaves = discordMemberLeaves,
-            roleChanges = linkModule.discordRoleChanges
+            roleChanges = linkModule.discordRoleChanges,
+            jdaRestModule = jdaRestModule
         )
     }
 

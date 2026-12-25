@@ -26,9 +26,14 @@ import ru.astrainteractive.klibs.kstorage.api.impl.DefaultMutableKrate
 import ru.astrainteractive.messagebridge.core.api.config.model.PluginConfiguration
 import ru.astrainteractive.messagebridge.core.api.config.model.PluginTranslation
 import ru.astrainteractive.messagebridge.messenger.api.fake.FakeBEventReceiver
+import ru.astrainteractive.messagebridge.messenger.api.model.AuthorId
 import ru.astrainteractive.messagebridge.messenger.api.model.BEvent
+import ru.astrainteractive.messagebridge.messenger.api.model.ChatId
+import ru.astrainteractive.messagebridge.messenger.api.model.DiscordMessageId
 import ru.astrainteractive.messagebridge.messenger.api.model.MessageRef
+import ru.astrainteractive.messagebridge.messenger.api.model.MinecraftMessageId
 import ru.astrainteractive.messagebridge.messenger.api.model.ServerClosedBEvent
+import ru.astrainteractive.messagebridge.messenger.api.model.TelegramMessageId
 import ru.astrainteractive.messagebridge.messenger.api.model.Text
 import ru.astrainteractive.messagebridge.messenger.telegram.message.TelegramMessageSender
 import ru.astrainteractive.messagebridge.messenger.telegram.relay.memory.TelegramRelayedMessageCache
@@ -51,19 +56,19 @@ class TelegramBEventConsumerTest {
         author = "Steve",
         uuid = "8667ba71-b85a-4004-af54-457a9734eed7",
         text = "hello",
-        ref = MessageRef.Minecraft(messageId = "mc-1")
+        ref = MessageRef.Minecraft(messageId = MinecraftMessageId("mc-1"))
     )
     private val alexReply = Text.Discord(
         author = "Alex",
         text = "yes",
-        authorId = ALEX_ID,
+        authorId = AuthorId(ALEX_ID),
         reply = Text.Reply(
             author = "steve_tg",
-            authorId = STEVE_ID,
+            authorId = AuthorId(STEVE_ID),
             text = "hi",
-            target = MessageRef.Telegram(chatId = SENT_CHAT_ID, messageId = STEVE_MESSAGE_ID)
+            target = MessageRef.Telegram(chatId = ChatId(SENT_CHAT_ID), messageId = TelegramMessageId(STEVE_MESSAGE_ID))
         ),
-        ref = MessageRef.Discord(messageId = 5L)
+        ref = MessageRef.Discord(messageId = DiscordMessageId(5L))
     )
 
     private fun configKrate(tgConfig: PluginConfiguration.TelegramConfig): CachedKrate<PluginConfiguration> {
@@ -79,9 +84,7 @@ class TelegramBEventConsumerTest {
         requestedMethods += request.url.pathSegments
             .last()
             .lowercase()
-        val body = Buffer()
-            .also { buffer -> request.body?.writeTo(buffer) }
-            .readUtf8()
+        val body = Buffer().also { buffer -> request.body?.writeTo(buffer) }.readUtf8()
         requestBodies.add(objectMapper.readTree(body))
         return """{"ok":true,"result":$SENT_MESSAGE_JSON}""".toResponseBody("application/json".toMediaType())
             .use { responseBody ->
@@ -99,10 +102,7 @@ class TelegramBEventConsumerTest {
         tgConfig: PluginConfiguration.TelegramConfig,
         interceptor: Interceptor = Interceptor(::respond)
     ): TelegramBEventConsumer {
-        val telegramClient = OkHttpTelegramClient(
-            OkHttpClient.Builder().addInterceptor(interceptor).build(),
-            TOKEN
-        )
+        val telegramClient = OkHttpTelegramClient(OkHttpClient.Builder().addInterceptor(interceptor).build(), TOKEN)
         return TelegramBEventConsumer(
             configKrate = configKrate(tgConfig),
             translationKrate = DefaultMutableKrate(factory = { PluginTranslation() }, loader = { null })
@@ -117,7 +117,8 @@ class TelegramBEventConsumerTest {
 
     private fun repliedMessageId(): Int? = requestBodies.single().get("reply_parameters")?.get("message_id")?.asInt()
 
-    private fun blockquotes(): List<Blockquote>? = requestBodies.single().get("entities")
+    private fun blockquotes(): List<Blockquote>? = requestBodies.single()
+        .get("entities")
         ?.filter { entity -> entity.get("type").asText() == "blockquote" }
         ?.map { entity -> Blockquote(offset = entity.get("offset").asInt(), length = entity.get("length").asInt()) }
 
@@ -196,7 +197,7 @@ class TelegramBEventConsumerTest {
     @Test
     fun GIVEN_discord_reply_to_message_telegram_never_saw_WHEN_consumed_THEN_replied_text_is_quoted(): TestResult {
         return runTest {
-            val unknown = MessageRef.Minecraft(messageId = "relayed-before-restart")
+            val unknown = MessageRef.Minecraft(messageId = MinecraftMessageId("relayed-before-restart"))
 
             consumer(configured).consume(alexReply.copy(reply = alexReply.reply?.copy(target = unknown)))
 
@@ -212,7 +213,10 @@ class TelegramBEventConsumerTest {
     @Test
     fun GIVEN_discord_reply_to_telegram_message_of_other_chat_WHEN_consumed_THEN_replied_text_is_quoted(): TestResult {
         return runTest {
-            val otherChat = MessageRef.Telegram(chatId = OTHER_CHAT_ID, messageId = STEVE_MESSAGE_ID)
+            val otherChat = MessageRef.Telegram(
+                chatId = ChatId(OTHER_CHAT_ID),
+                messageId = TelegramMessageId(STEVE_MESSAGE_ID)
+            )
 
             consumer(configured).consume(alexReply.copy(reply = alexReply.reply?.copy(target = otherChat)))
 

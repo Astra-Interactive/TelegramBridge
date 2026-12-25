@@ -6,7 +6,12 @@ import kotlinx.coroutines.test.TestResult
 import kotlinx.coroutines.test.runTest
 import ru.astrainteractive.messagebridge.link.fake.FakeLinkedPlayerRepository
 import ru.astrainteractive.messagebridge.link.model.MessengerAccount
+import ru.astrainteractive.messagebridge.messenger.api.model.AuthorId
+import ru.astrainteractive.messagebridge.messenger.api.model.ChatId
+import ru.astrainteractive.messagebridge.messenger.api.model.DiscordMessageId
 import ru.astrainteractive.messagebridge.messenger.api.model.MessageRef
+import ru.astrainteractive.messagebridge.messenger.api.model.MinecraftMessageId
+import ru.astrainteractive.messagebridge.messenger.api.model.TelegramMessageId
 import ru.astrainteractive.messagebridge.messenger.api.model.Text
 import java.util.UUID
 import kotlin.test.Test
@@ -46,7 +51,13 @@ class LinkedDiscordAuthorResolverTest {
             linkSteve(discordAccount)
 
             val discordId = resolver.discordUserId(
-                Text.Telegram(author = "steve_tg", text = "hi", authorId = TELEGRAM_ID, reply = null, ref = TG_REF)
+                Text.Telegram(
+                    author = "steve_tg",
+                    text = "hi",
+                    authorId = AuthorId(TELEGRAM_ID),
+                    reply = null,
+                    ref = TG_REF
+                )
             )
 
             assertEquals(DISCORD_ID, discordId)
@@ -59,7 +70,13 @@ class LinkedDiscordAuthorResolverTest {
             linkSteve(discordAccount)
 
             val discordId = resolver.discordUserId(
-                Text.Discord(author = "Stevie", text = "hi", authorId = DISCORD_ID, reply = null, ref = DS_REF)
+                Text.Discord(
+                    author = "Stevie",
+                    text = "hi",
+                    authorId = AuthorId(DISCORD_ID),
+                    reply = null,
+                    ref = DS_REF
+                )
             )
 
             assertEquals(DISCORD_ID, discordId)
@@ -72,7 +89,13 @@ class LinkedDiscordAuthorResolverTest {
             linkSteve(discordAccount = null)
 
             val discordId = resolver.discordUserId(
-                Text.Telegram(author = "steve_tg", text = "hi", authorId = TELEGRAM_ID, reply = null, ref = TG_REF)
+                Text.Telegram(
+                    author = "steve_tg",
+                    text = "hi",
+                    authorId = AuthorId(TELEGRAM_ID),
+                    reply = null,
+                    ref = TG_REF
+                )
             )
 
             assertNull(discordId)
@@ -83,7 +106,13 @@ class LinkedDiscordAuthorResolverTest {
     fun GIVEN_author_who_never_linked_WHEN_resolved_THEN_returns_null(): TestResult {
         return runTest {
             val discordId = resolver.discordUserId(
-                Text.Telegram(author = "alex_tg", text = "hi", authorId = OTHER_TELEGRAM_ID, reply = null, ref = TG_REF)
+                Text.Telegram(
+                    author = "alex_tg",
+                    text = "hi",
+                    authorId = AuthorId(OTHER_TELEGRAM_ID),
+                    reply = null,
+                    ref = TG_REF
+                )
             )
 
             assertNull(discordId)
@@ -105,9 +134,9 @@ class LinkedDiscordAuthorResolverTest {
     }
 
     private companion object {
-        val MC_REF = MessageRef.Minecraft(messageId = "mc-1")
-        val TG_REF = MessageRef.Telegram(chatId = -1001L, messageId = 1)
-        val DS_REF = MessageRef.Discord(messageId = 1L)
+        val MC_REF = MessageRef.Minecraft(messageId = MinecraftMessageId("mc-1"))
+        val TG_REF = MessageRef.Telegram(chatId = ChatId(-1001L), messageId = TelegramMessageId(1))
+        val DS_REF = MessageRef.Discord(messageId = DiscordMessageId(1L))
         const val DISCORD_ID = 4242L
         const val TELEGRAM_ID = 77L
         const val OTHER_TELEGRAM_ID = 78L

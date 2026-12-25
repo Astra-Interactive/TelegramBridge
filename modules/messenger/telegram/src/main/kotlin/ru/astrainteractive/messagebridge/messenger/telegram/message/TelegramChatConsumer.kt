@@ -22,25 +22,26 @@ internal class TelegramChatConsumer(
     private val messageRejector: TelegramMessageRejector,
 ) : LongPollingSingleThreadUpdateConsumer,
     Logger by JUtiltLogger("MessageBridge-TelegramChatConsumer") {
-
-    private suspend fun dispatchMessage(update: Update) {
-        when (val validation = validator.toValidation(update)) {
-            is TelegramMessageValidation.Valid -> messageRelay.relay(update, validation)
-            TelegramMessageValidation.NoAuthor -> messageRejector.reject(update) { "#consume author name is null" }
-            TelegramMessageValidation.NoText -> messageRejector.reject(update) { "#consume text is null" }
-            TelegramMessageValidation.TooLong -> {
-                messageRejector.reject(update) { "#consume message exceeds max length" }
-            }
-
-            TelegramMessageValidation.IllegalDisplayName -> messageRejector.rejectIllegalDisplayName(update)
-        }
-    }
-
     override fun consume(update: Update?) {
         update ?: return
         commandHandler.logChatInfo(update)
         when (relevanceChecker.toRelevance(update)) {
-            MessageRelevance.Relevant -> ioScope.launch(dispatchers.IO) { dispatchMessage(update) }
+            MessageRelevance.Relevant -> ioScope.launch(dispatchers.IO) {
+                when (val validation = validator.toValidation(update)) {
+                    is TelegramMessageValidation.Valid -> messageRelay.relay(update, validation)
+                    TelegramMessageValidation.NoAuthor -> {
+                        messageRejector.reject(update) { "#consume author name is null" }
+                    }
+
+                    TelegramMessageValidation.NoText -> messageRejector.reject(update) { "#consume text is null" }
+                    TelegramMessageValidation.TooLong -> {
+                        messageRejector.reject(update) { "#consume message exceeds max length" }
+                    }
+
+                    TelegramMessageValidation.IllegalDisplayName -> messageRejector.rejectIllegalDisplayName(update)
+                }
+            }
+
             MessageRelevance.WrongChat -> verbose { "#consume update is not from the configured chat" }
             MessageRelevance.NoDate -> verbose { "#consume message date is null" }
             MessageRelevance.TooOld -> verbose { "#consume message is too old" }

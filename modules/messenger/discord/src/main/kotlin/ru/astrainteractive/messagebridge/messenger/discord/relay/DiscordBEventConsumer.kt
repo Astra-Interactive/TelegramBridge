@@ -7,7 +7,6 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.withTimeoutOrNull
-import net.dv8tion.jda.api.entities.channel.concrete.TextChannel
 import ru.astrainteractive.astralibs.coroutines.withTimings
 import ru.astrainteractive.klibs.kstorage.api.CachedKrate
 import ru.astrainteractive.klibs.kstorage.api.getValue
@@ -20,6 +19,7 @@ import ru.astrainteractive.messagebridge.core.api.config.model.PluginTranslation
 import ru.astrainteractive.messagebridge.core.api.util.toMessengerText
 import ru.astrainteractive.messagebridge.messenger.api.api.BEventConsumer
 import ru.astrainteractive.messagebridge.messenger.api.api.BEventReceiver
+import ru.astrainteractive.messagebridge.messenger.api.discord.api.RestActionAwaiter
 import ru.astrainteractive.messagebridge.messenger.api.model.BEvent
 import ru.astrainteractive.messagebridge.messenger.api.model.MessageFrom
 import ru.astrainteractive.messagebridge.messenger.api.model.PlayerDeathBEvent
@@ -31,7 +31,6 @@ import ru.astrainteractive.messagebridge.messenger.api.model.Text
 import ru.astrainteractive.messagebridge.messenger.discord.mapping.DiscordEmbedMapper
 import ru.astrainteractive.messagebridge.messenger.discord.model.DiscordChannel
 import ru.astrainteractive.messagebridge.messenger.discord.topic.DiscordTopicUpdater
-import ru.astrainteractive.messagebridge.messenger.discord.util.await
 import kotlin.time.Duration.Companion.seconds
 
 internal class DiscordBEventConsumer(
@@ -41,35 +40,11 @@ internal class DiscordBEventConsumer(
     private val textRelay: DiscordTextRelay,
     translationKrate: CachedKrate<PluginTranslation>,
     private val bEventReceiver: BEventReceiver,
+    private val restActionAwaiter: RestActionAwaiter,
 ) : BEventConsumer,
     CoroutineFeature by CoroutineFeature.IO.withTimings(),
     Logger by JUtiltLogger("MessageBridge-DiscordBEventConsumer") {
     private val translation by translationKrate
-
-    private suspend fun sendServerStatus(channel: TextChannel, text: String) {
-        topicUpdater.setStarting(channel)
-        channel.sendMessage(text).await()
-    }
-
-    private suspend fun send(bEvent: BEvent, ready: DiscordChannel.Ready) {
-        val channel = ready.textChannel
-        when (bEvent) {
-            is PlayerDeathBEvent -> channel.sendMessageEmbeds(embedMapper.toEmbed(bEvent)).await()
-            is PlayerJoinedBEvent -> {
-                topicUpdater.updateOnlineCount(channel)
-                channel.sendMessageEmbeds(embedMapper.toEmbed(bEvent)).await()
-            }
-
-            is PlayerLeaveBEvent -> {
-                topicUpdater.updateOnlineCount(channel)
-                channel.sendMessageEmbeds(embedMapper.toEmbed(bEvent)).await()
-            }
-
-            is Text -> textRelay.relay(bEvent, channel, ready.webhookClient)
-            ServerClosedBEvent -> channel.sendMessage(translation.server.discordStopped.toMessengerText()).await()
-            ServerOpenBEvent -> sendServerStatus(channel, translation.server.discordStarted.toMessengerText())
-        }
-    }
 
     override suspend fun consume(bEvent: BEvent) {
         if (bEvent.from == MessageFrom.DISCORD) return
@@ -80,7 +55,36 @@ internal class DiscordBEventConsumer(
             verbose { "#consume Discord is not ready, skipped $bEvent" }
             return
         }
-        runCatching { send(bEvent, ready) }
+        val textChannel = ready.textChannel
+        runCatching {
+            when (bEvent) {
+                is PlayerDeathBEvent -> {
+                    restActionAwaiter.await(textChannel.sendMessageEmbeds(embedMapper.toEmbed(bEvent)))
+                }
+
+                is PlayerJoinedBEvent -> {
+                    topicUpdater.updateOnlineCount(textChannel)
+                    restActionAwaiter.await(textChannel.sendMessageEmbeds(embedMapper.toEmbed(bEvent)))
+                }
+
+                is PlayerLeaveBEvent -> {
+                    topicUpdater.updateOnlineCount(textChannel)
+                    restActionAwaiter.await(textChannel.sendMessageEmbeds(embedMapper.toEmbed(bEvent)))
+                }
+
+                is Text -> textRelay.relay(bEvent, textChannel, ready.webhookClient)
+                ServerClosedBEvent -> {
+                    val stoppedText = translation.server.discordStopped.toMessengerText()
+                    restActionAwaiter.await(textChannel.sendMessage(stoppedText))
+                }
+
+                ServerOpenBEvent -> {
+                    topicUpdater.setStarting(textChannel)
+                    val startedText = translation.server.discordStarted.toMessengerText()
+                    restActionAwaiter.await(textChannel.sendMessage(startedText))
+                }
+            }
+        }
             .propagateCancellationException()
             .onFailure { t -> error(t) { "#consume could not send $bEvent" } }
     }

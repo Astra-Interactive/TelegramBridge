@@ -29,6 +29,7 @@ import ru.astrainteractive.messagebridge.messenger.api.memory.InMemoryBEventChan
 import ru.astrainteractive.messagebridge.messenger.api.model.ServerClosedBEvent
 import ru.astrainteractive.messagebridge.messenger.api.model.ServerOpenBEvent
 import ru.astrainteractive.messagebridge.messenger.discord.di.JdaMessengerModule
+import ru.astrainteractive.messagebridge.messenger.discord.di.JdaRestModule
 import ru.astrainteractive.messagebridge.messenger.neoforge.di.NeoForgeMessengerModule
 import ru.astrainteractive.messagebridge.messenger.telegram.di.TelegramMessengerModule
 import java.io.File
@@ -53,6 +54,8 @@ internal class RootModule(
 
     private val discordMemberLeaves = Channel<DiscordMemberLeave>(Channel.UNLIMITED)
 
+    private val jdaRestModule = JdaRestModule()
+
     private val luckPermsModule by lazy {
         LuckPermsModule(coreModule, LuckPermsProvider.Default)
     }
@@ -62,15 +65,13 @@ internal class RootModule(
             coreModule = coreModule,
             addLinkRole = luckPermsModule.linkRoleRepository::addLinkRole,
             removeLinkedRole = luckPermsModule.linkRoleRepository::removeLinkedRole,
-            memberLeaves = discordMemberLeaves.receiveAsFlow()
+            memberLeaves = discordMemberLeaves.receiveAsFlow(),
+            restActionAwaiter = jdaRestModule.restActionAwaiter
         )
     }
 
     val neoForgeMessengerModule by lazy {
-        NeoForgeMessengerModule(
-            coreModule = coreModule,
-            bEventChannel = bEventChannel,
-        )
+        NeoForgeMessengerModule(coreModule = coreModule, bEventChannel = bEventChannel)
     }
     val commandModule by lazy {
         CommandModule(
@@ -87,7 +88,8 @@ internal class RootModule(
             messageInterceptors = listOf(linkModule.discordLinkInterceptor),
             authorResolver = linkModule.discordAuthorResolver,
             memberLeaves = discordMemberLeaves,
-            roleChanges = linkModule.discordRoleChanges
+            roleChanges = linkModule.discordRoleChanges,
+            jdaRestModule = jdaRestModule
         )
     }
 

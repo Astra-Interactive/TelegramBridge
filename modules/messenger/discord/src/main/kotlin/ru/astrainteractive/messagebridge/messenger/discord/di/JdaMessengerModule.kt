@@ -50,19 +50,16 @@ class JdaMessengerModule(
     messageInterceptors: List<MessageInterceptor<MessageReceivedEvent>>,
     authorResolver: DiscordAuthorResolver,
     memberLeaves: SendChannel<DiscordMemberLeave>,
-    roleChanges: Flow<DiscordRoleChange>
+    roleChanges: Flow<DiscordRoleChange>,
+    jdaRestModule: JdaRestModule
 ) {
-    private val relevanceMapper = DiscordMessageRelevanceMapper(
-        configKrate = coreModule.configKrate,
-    )
+    private val relevanceMapper = DiscordMessageRelevanceMapper(configKrate = coreModule.configKrate)
 
     private val commandMapper = DiscordCommandMapper()
 
-    private val messageSender = DiscordMessageSender()
+    private val messageSender = DiscordMessageSender(jdaRestModule.restActionAwaiter)
 
-    private val relayedMessageCache = DiscordRelayedMessageCache(
-        configKrate = coreModule.configKrate,
-    )
+    private val relayedMessageCache = DiscordRelayedMessageCache(configKrate = coreModule.configKrate)
 
     private val commandHandler = DiscordCommandHandler(
         messageSender = messageSender,
@@ -106,7 +103,7 @@ class JdaMessengerModule(
     )
 
     private val discordChannelConnector = DiscordChannelConnector(
-        webhookConnector = DiscordWebhookConnector(),
+        webhookConnector = DiscordWebhookConnector(jdaRestModule.restActionAwaiter)
     )
 
     private val channelProvider = DiscordChannelProvider(
@@ -114,7 +111,7 @@ class JdaMessengerModule(
             .map { pluginConfiguration -> pluginConfiguration.jdaConfig },
         connect = { config ->
             jdaSessionConnector.connect(config)
-                .flatMapLatest { jda -> discordChannelConnector.connect(jda, config.channelId) }
+                .flatMapLatest { jda -> discordChannelConnector.connect(jda, config.channelId.value) }
         },
         scope = coreModule.ioScope,
     )
@@ -128,17 +125,19 @@ class JdaMessengerModule(
         ),
         embedMapper = DiscordEmbedMapper(coreModule.translationKrate),
         textRelay = DiscordTextRelay(
-            memberResolver = DiscordMemberResolver(authorResolver),
+            memberResolver = DiscordMemberResolver(authorResolver, jdaRestModule.restActionAwaiter),
             webhookMessageMapper = DiscordWebhookMessageMapper(coreModule.configKrate, coreModule.translationKrate),
             relayedMessageCache = relayedMessageCache,
         ),
         translationKrate = coreModule.translationKrate,
         bEventReceiver = bEventChannel,
+        restActionAwaiter = jdaRestModule.restActionAwaiter,
     )
 
     private val roleUpdater = DiscordRoleUpdater(
         discordChannel = channelProvider.channel,
         roleChanges = roleChanges,
+        restActionAwaiter = jdaRestModule.restActionAwaiter
     )
 
     val bEventConsumer: BEventConsumer = discordMessageController

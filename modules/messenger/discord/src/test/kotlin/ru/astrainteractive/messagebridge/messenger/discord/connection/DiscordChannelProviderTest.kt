@@ -16,6 +16,7 @@ import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.currentTime
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
+import ru.astrainteractive.messagebridge.core.api.config.model.ChannelId
 import ru.astrainteractive.messagebridge.core.api.config.model.PluginConfiguration
 import ru.astrainteractive.messagebridge.messenger.discord.fake.FakeWebhookClient
 import ru.astrainteractive.messagebridge.messenger.discord.fake.jdaFake
@@ -30,7 +31,7 @@ import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 
 class DiscordChannelProviderTest {
-    private val configured = PluginConfiguration.JdaConfig(token = "token", channelId = "42")
+    private val configured = PluginConfiguration.JdaConfig(token = "token", channelId = ChannelId("42"))
     private val webhookClient = FakeWebhookClient()
     private val ready = DiscordChannel.Ready(
         textChannel = jdaFake(mapOf("toString" to "#bridge")),
@@ -79,7 +80,7 @@ class DiscordChannelProviderTest {
     @Test
     fun GIVEN_blank_channel_id_WHEN_provider_starts_THEN_discord_is_disabled_and_never_connected(): TestResult {
         return runTest {
-            val provider = provider(MutableStateFlow(configured.copy(channelId = "")), ::openSession)
+            val provider = provider(MutableStateFlow(configured.copy(channelId = ChannelId(""))), ::openSession)
 
             assertEquals(DiscordChannel.Disabled, provider.state())
             assertTrue(connectedConfigs.isEmpty())

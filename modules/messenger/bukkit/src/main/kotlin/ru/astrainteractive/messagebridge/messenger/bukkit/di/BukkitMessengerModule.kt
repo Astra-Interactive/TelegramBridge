@@ -34,10 +34,7 @@ class BukkitMessengerModule(
         bEventReceiver = bEventChannel
     )
 
-    private val bukkitEvent = BukkitEvent(
-        configKrate = coreModule.configKrate,
-        plugin = bukkitCoreModule.plugin
-    )
+    private val bukkitEvent = BukkitEvent(configKrate = coreModule.configKrate, plugin = bukkitCoreModule.plugin)
 
     val lifecycle = Lifecycle.Lambda(
         onEnable = {

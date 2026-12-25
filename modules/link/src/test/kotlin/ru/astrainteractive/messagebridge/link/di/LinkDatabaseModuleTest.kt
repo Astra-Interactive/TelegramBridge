@@ -55,7 +55,7 @@ class LinkDatabaseModuleTest {
         return runTest {
             val module = startModule(blockedFolder())
 
-            val result = module.linkedPlayerRepository.findByUuid(steveUuid)
+            val result = module.linkedPlayerRepository.loadByUuid(steveUuid)
 
             assertIs<LinkedPlayerStorageError>(result.exceptionOrNull())
             assertEquals(0L, currentTime)
@@ -70,10 +70,10 @@ class LinkDatabaseModuleTest {
             blocked.free()
 
             advanceTimeBy(1.seconds)
-            assertIs<LinkedPlayerStorageError>(module.linkedPlayerRepository.findByUuid(steveUuid).exceptionOrNull())
+            assertIs<LinkedPlayerStorageError>(module.linkedPlayerRepository.loadByUuid(steveUuid).exceptionOrNull())
             runCurrent()
 
-            assertNull(module.linkedPlayerRepository.findByUuid(steveUuid).getOrThrow())
+            assertNull(module.linkedPlayerRepository.loadByUuid(steveUuid).getOrThrow())
         }
     }
 
@@ -87,10 +87,10 @@ class LinkDatabaseModuleTest {
             blocked.free()
 
             advanceTimeBy(4.seconds)
-            assertIs<LinkedPlayerStorageError>(module.linkedPlayerRepository.findByUuid(steveUuid).exceptionOrNull())
+            assertIs<LinkedPlayerStorageError>(module.linkedPlayerRepository.loadByUuid(steveUuid).exceptionOrNull())
             runCurrent()
 
-            assertNull(module.linkedPlayerRepository.findByUuid(steveUuid).getOrThrow())
+            assertNull(module.linkedPlayerRepository.loadByUuid(steveUuid).getOrThrow())
             assertEquals(7.seconds, currentTime.milliseconds)
         }
     }
@@ -104,10 +104,10 @@ class LinkDatabaseModuleTest {
             blocked.free()
 
             advanceTimeBy(60.seconds)
-            assertIs<LinkedPlayerStorageError>(module.linkedPlayerRepository.findByUuid(steveUuid).exceptionOrNull())
+            assertIs<LinkedPlayerStorageError>(module.linkedPlayerRepository.loadByUuid(steveUuid).exceptionOrNull())
             runCurrent()
 
-            assertNull(module.linkedPlayerRepository.findByUuid(steveUuid).getOrThrow())
+            assertNull(module.linkedPlayerRepository.loadByUuid(steveUuid).getOrThrow())
             assertEquals(123.seconds, currentTime.milliseconds)
         }
     }

@@ -15,7 +15,7 @@ internal class DiscordTextRelay(
     private suspend fun replyJumpUrl(reply: Text.Reply, channel: TextChannel): String? {
         val target = reply.target ?: return null
         val messageId = if (target is MessageRef.Discord) {
-            target.messageId
+            target.messageId.value
         } else {
             relayedMessageCache.copyOf(target) ?: return null
         }

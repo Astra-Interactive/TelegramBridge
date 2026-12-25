@@ -16,9 +16,7 @@ internal class TelegramAuthorMapper(
     private val translation by translationKrate
 
     private fun String.toFixedName(): String {
-        val name = trim()
-            .replace("\n", "")
-            .replace("\t", "")
+        val name = trim().replace("\n", "").replace("\t", "")
         return if (name.length > MAX_NAME_LENGTH) name.substring(0, MAX_NAME_LENGTH) else name
     }
 

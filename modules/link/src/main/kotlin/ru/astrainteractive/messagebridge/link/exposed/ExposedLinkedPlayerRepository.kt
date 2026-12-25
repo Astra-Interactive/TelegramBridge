@@ -54,7 +54,7 @@ internal class ExposedLinkedPlayerRepository(
             .firstOrNull()
     }
 
-    override suspend fun findByUuid(uuid: UUID): Result<LinkedPlayer?> {
+    override suspend fun loadByUuid(uuid: UUID): Result<LinkedPlayer?> {
         val database = databaseState.value
             ?: return Result.failure(
                 LinkedPlayerStorageError("Could not find player $uuid: the link database is not open", null)
@@ -67,7 +67,7 @@ internal class ExposedLinkedPlayerRepository(
             )
     }
 
-    override suspend fun findByDiscordId(discordId: Long): Result<LinkedPlayer?> {
+    override suspend fun loadByDiscordId(discordId: Long): Result<LinkedPlayer?> {
         val database = databaseState.value
             ?: return Result.failure(
                 LinkedPlayerStorageError(
@@ -85,7 +85,7 @@ internal class ExposedLinkedPlayerRepository(
             )
     }
 
-    override suspend fun findByTelegramId(telegramId: Long): Result<LinkedPlayer?> {
+    override suspend fun loadByTelegramId(telegramId: Long): Result<LinkedPlayer?> {
         val database = databaseState.value
             ?: return Result.failure(
                 LinkedPlayerStorageError(
@@ -121,7 +121,8 @@ internal class ExposedLinkedPlayerRepository(
                     .join(DiscordAccountTable, JoinType.LEFT, PlayerTable.uuid, DiscordAccountTable.playerUuid)
                     .join(TelegramAccountTable, JoinType.LEFT, PlayerTable.uuid, TelegramAccountTable.playerUuid)
                     .selectAll()
-                    .where(sameAccountOrPlayer).map { row -> row[PlayerTable.uuid] }
+                    .where(sameAccountOrPlayer)
+                    .map { row -> row[PlayerTable.uuid] }
                 if (uuid in holders) return@suspendTransaction LinkOutcome.AlreadyLinked
                 if (holders.isNotEmpty()) return@suspendTransaction LinkOutcome.AccountTaken
                 PlayerTable.upsert { statement ->
@@ -180,8 +181,7 @@ internal class ExposedLinkedPlayerRepository(
             )
         return runCatching {
             suspendTransaction(database) {
-                val player = findWhere(DiscordAccountTable.discordId eq discordId)
-                    ?: return@suspendTransaction null
+                val player = findWhere(DiscordAccountTable.discordId eq discordId) ?: return@suspendTransaction null
                 DiscordAccountTable.deleteWhere { DiscordAccountTable.discordId eq discordId }
                 if (player.telegram == null) {
                     PlayerTable.deleteWhere { PlayerTable.uuid eq player.uuid }

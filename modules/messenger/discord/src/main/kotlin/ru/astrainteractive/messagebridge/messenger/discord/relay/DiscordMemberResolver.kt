@@ -11,16 +11,17 @@ import ru.astrainteractive.klibs.mikro.core.logging.JUtiltLogger
 import ru.astrainteractive.klibs.mikro.core.logging.Logger
 import ru.astrainteractive.klibs.mikro.core.util.tryCast
 import ru.astrainteractive.messagebridge.messenger.api.discord.api.DiscordAuthorResolver
+import ru.astrainteractive.messagebridge.messenger.api.discord.api.RestActionAwaiter
 import ru.astrainteractive.messagebridge.messenger.api.model.Text
-import ru.astrainteractive.messagebridge.messenger.discord.util.await
 
 internal class DiscordMemberResolver(
     private val authorResolver: DiscordAuthorResolver,
+    private val restActionAwaiter: RestActionAwaiter,
 ) : Logger by JUtiltLogger("MessageBridge-DiscordMemberResolver") {
     suspend fun resolve(channel: TextChannel, event: Text): Member? {
         val discordId = authorResolver.discordUserId(event) ?: return null
         return channel.guild.getMemberById(discordId)
-            ?: runCatching { channel.guild.retrieveMemberById(discordId).await() }
+            ?: runCatching { restActionAwaiter.await(channel.guild.retrieveMemberById(discordId)) }
                 .propagateCancellationException()
                 .onFailure { t ->
                     if (t.tryCast<ErrorResponseException>()?.errorResponse == ErrorResponse.UNKNOWN_MEMBER) {

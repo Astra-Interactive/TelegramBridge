@@ -1,6 +1,6 @@
 @file:Suppress("FunctionNaming", "ExpressionBodyOnOneLine")
 
-package ru.astrainteractive.messagebridge.messenger.discord.util
+package ru.astrainteractive.messagebridge.messenger.discord.connection
 
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.TimeoutCancellationException
@@ -18,13 +18,15 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.time.Duration.Companion.seconds
 
-class RestActionExtTest {
-    private fun failingAction(failure: Throwable): RestAction<Unit> = jdaFake(
+class JdaRestActionAwaiterTest {
+    private val awaiter = JdaRestActionAwaiter()
+
+    private fun failingAction(t: Throwable): RestAction<Unit> = jdaFake(
         mapOf(
             "queue" to JdaAnswer { args ->
                 args[1]
                     ?.tryCast<Consumer<Throwable>>()
-                    ?.accept(failure)
+                    ?.accept(t)
             }
         )
     )
@@ -34,7 +36,7 @@ class RestActionExtTest {
         return runTest {
             val action = failingAction(CancellationException("RestAction has been cancelled"))
 
-            assertFailsWith<DiscordRequestCancelledError> { action.await() }
+            assertFailsWith<DiscordRequestCancelledError> { awaiter.await(action) }
         }
     }
 
@@ -43,7 +45,7 @@ class RestActionExtTest {
         return runTest {
             val action: RestAction<Unit> = jdaFake(mapOf("queue" to null))
 
-            assertFailsWith<TimeoutCancellationException> { withTimeout(1.seconds) { action.await() } }
+            assertFailsWith<TimeoutCancellationException> { withTimeout(1.seconds) { awaiter.await(action) } }
         }
     }
 
@@ -52,7 +54,7 @@ class RestActionExtTest {
         return runTest {
             val action = failingAction(IllegalStateException("10007: Unknown Member"))
 
-            val t = assertFailsWith<IllegalStateException> { action.await() }
+            val t = assertFailsWith<IllegalStateException> { awaiter.await(action) }
 
             assertEquals("10007: Unknown Member", t.message)
         }

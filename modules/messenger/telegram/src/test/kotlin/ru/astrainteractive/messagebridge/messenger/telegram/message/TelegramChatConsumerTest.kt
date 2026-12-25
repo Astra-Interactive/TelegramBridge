@@ -49,9 +49,12 @@ import ru.astrainteractive.messagebridge.core.api.config.model.PluginTranslation
 import ru.astrainteractive.messagebridge.core.api.util.toMessengerText
 import ru.astrainteractive.messagebridge.messenger.api.api.MessageInterceptor
 import ru.astrainteractive.messagebridge.messenger.api.fake.FakeBEventConsumer
+import ru.astrainteractive.messagebridge.messenger.api.model.AuthorId
 import ru.astrainteractive.messagebridge.messenger.api.model.BEvent
+import ru.astrainteractive.messagebridge.messenger.api.model.ChatId
 import ru.astrainteractive.messagebridge.messenger.api.model.Interception
 import ru.astrainteractive.messagebridge.messenger.api.model.MessageRef
+import ru.astrainteractive.messagebridge.messenger.api.model.TelegramMessageId
 import ru.astrainteractive.messagebridge.messenger.api.model.Text
 import ru.astrainteractive.messagebridge.messenger.telegram.fake.DirectExecutor
 import ru.astrainteractive.messagebridge.messenger.telegram.message.mapping.TelegramAuthorMapper
@@ -134,12 +137,8 @@ class TelegramChatConsumerTest {
 
     private fun respond(chain: Interceptor.Chain): Response {
         val request = chain.request()
-        val method = request.url.pathSegments
-            .last()
-            .lowercase()
-        val body = Buffer()
-            .also { buffer -> request.body?.writeTo(buffer) }
-            .readUtf8()
+        val method = request.url.pathSegments.last().lowercase()
+        val body = Buffer().also { buffer -> request.body?.writeTo(buffer) }.readUtf8()
         val json = objectMapper.readTree(body)
         sentRequests += TelegramRequest(
             method = method,
@@ -209,16 +208,18 @@ class TelegramChatConsumerTest {
         sentAt: Instant = NOW,
         threadId: Int = TOPIC_ID,
         replyTo: Message = topicStart
-    ): Update = Update().apply {
-        message = Message().apply {
-            messageId = MESSAGE_ID
-            chat = Chat(chatId, "supergroup")
-            this.from = from
-            this.text = text
-            date = sentAt.epochSeconds.toInt()
-            messageThreadId = threadId
-            replyToMessage = replyTo
-        }
+    ): Update {
+        val message = Message()
+        message.messageId = MESSAGE_ID
+        message.chat = Chat(chatId, "supergroup")
+        message.from = from
+        message.text = text
+        message.date = sentAt.epochSeconds.toInt()
+        message.messageThreadId = threadId
+        message.replyToMessage = replyTo
+        val update = Update()
+        update.message = message
+        return update
     }
 
     @Test
@@ -239,14 +240,14 @@ class TelegramChatConsumerTest {
             val relayed = Text.Telegram(
                 author = "steve_tg",
                 text = "hello",
-                authorId = STEVE_ID,
+                authorId = AuthorId(STEVE_ID),
                 reply = Text.Reply(
                     author = "alex_tg",
-                    authorId = ALEX_ID,
+                    authorId = AuthorId(ALEX_ID),
                     text = "hi",
-                    target = MessageRef.Telegram(chatId = CHAT_ID, messageId = 10)
+                    target = MessageRef.Telegram(chatId = ChatId(CHAT_ID), messageId = TelegramMessageId(10))
                 ),
-                ref = MessageRef.Telegram(chatId = CHAT_ID, messageId = MESSAGE_ID)
+                ref = MessageRef.Telegram(chatId = ChatId(CHAT_ID), messageId = TelegramMessageId(MESSAGE_ID))
             )
             assertEquals(listOf<BEvent>(relayed), published.sent)
             assertEquals(listOf<String?>("hello"), interceptedTexts)

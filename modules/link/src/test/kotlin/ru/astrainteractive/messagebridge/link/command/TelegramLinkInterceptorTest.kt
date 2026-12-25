@@ -39,11 +39,13 @@ class TelegramLinkInterceptorTest {
     private val steve = CodeUser(name = "Steve", uuid = UUID.fromString("5e4a7f7a-0000-4000-8000-000000000002"))
     private val telegramSteve = User(TELEGRAM_ID, "Steve", false).apply { userName = "steve_tg" }
 
-    private fun update(text: String, from: User?): Update = Update().apply {
-        message = Message().apply {
-            this.text = text
-            this.from = from
-        }
+    private fun update(text: String, from: User?): Update {
+        val message = Message()
+        message.text = text
+        message.from = from
+        val update = Update()
+        update.message = message
+        return update
     }
 
     private fun reply(text: LocalizableComponent): Interception = Interception.Reply(text.toMessengerText())

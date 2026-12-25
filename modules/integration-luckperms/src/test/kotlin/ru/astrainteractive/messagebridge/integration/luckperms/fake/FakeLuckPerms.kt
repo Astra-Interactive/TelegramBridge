@@ -10,6 +10,7 @@ import net.luckperms.api.model.user.UserManager
 import net.luckperms.api.node.Node
 import net.luckperms.api.node.NodeBuilderRegistry
 import net.luckperms.api.node.types.InheritanceNode
+import ru.astrainteractive.klibs.mikro.core.util.tryCast
 import java.lang.reflect.Method
 import java.lang.reflect.Proxy
 import java.util.UUID
@@ -49,9 +50,7 @@ internal class FakeLuckPerms(
         private set
 
     private inline fun <reified T : Any> proxy(crossinline answer: (Method, List<Any?>) -> Any?): T {
-        val handler = { _: Any, method: Method, args: Array<Any?>? ->
-            answer.invoke(method, args?.toList().orEmpty())
-        }
+        val handler = { _: Any, method: Method, args: Array<Any?>? -> answer.invoke(method, args?.toList().orEmpty()) }
         return Proxy.newProxyInstance(T::class.java.classLoader, arrayOf(T::class.java), handler) as T
     }
 
@@ -63,7 +62,7 @@ internal class FakeLuckPerms(
         proxy { method, args ->
             when (method.name) {
                 "getGroupName" -> group
-                "equals" -> (args.single() as? InheritanceNode)?.groupName == group
+                "equals" -> args.single()?.tryCast<InheritanceNode>()?.groupName == group
                 "hashCode" -> group.hashCode()
                 "toString" -> "InheritanceNode($group)"
                 else -> unsupported(method)

@@ -11,7 +11,9 @@ import org.telegram.telegrambots.meta.api.objects.Update
 import ru.astrainteractive.astralibs.command.api.registrar.registerWhenReady
 import ru.astrainteractive.astralibs.lifecycle.Lifecycle
 import ru.astrainteractive.messagebridge.core.api.di.CoreModule
+import ru.astrainteractive.messagebridge.link.api.LinkRoleAdder
 import ru.astrainteractive.messagebridge.link.api.LinkRoleRepository
+import ru.astrainteractive.messagebridge.link.api.LinkedRoleRemover
 import ru.astrainteractive.messagebridge.link.code.api.LinkCodeRepository
 import ru.astrainteractive.messagebridge.link.code.memory.InMemoryLinkCodeRepository
 import ru.astrainteractive.messagebridge.link.command.DiscordLinkInterceptor
@@ -30,15 +32,16 @@ import ru.astrainteractive.messagebridge.link.usecase.UnlinkLeftDiscordMemberUse
 import ru.astrainteractive.messagebridge.messenger.api.api.MessageInterceptor
 import ru.astrainteractive.messagebridge.messenger.api.api.TextInterceptor
 import ru.astrainteractive.messagebridge.messenger.api.discord.api.DiscordAuthorResolver
+import ru.astrainteractive.messagebridge.messenger.api.discord.api.RestActionAwaiter
 import ru.astrainteractive.messagebridge.messenger.api.discord.model.DiscordMemberLeave
 import ru.astrainteractive.messagebridge.messenger.api.discord.model.DiscordRoleChange
-import java.util.UUID
 
 class LinkModule(
     coreModule: CoreModule,
-    addLinkRole: (UUID) -> Unit,
-    removeLinkedRole: (UUID) -> Unit,
-    memberLeaves: Flow<DiscordMemberLeave>
+    addLinkRole: LinkRoleAdder,
+    removeLinkedRole: LinkedRoleRemover,
+    memberLeaves: Flow<DiscordMemberLeave>,
+    restActionAwaiter: RestActionAwaiter
 ) {
     private val linkRoleRepository: LinkRoleRepository = LambdaLinkRoleRepository(
         addLinkRole = addLinkRole,
@@ -83,7 +86,8 @@ class LinkModule(
         linkAccountUseCase = linkAccountUseCase,
         grantLinkedDiscordRoleUseCase = grantLinkedDiscordRoleUseCase,
         configKrate = coreModule.configKrate,
-        translationKrate = coreModule.translationKrate
+        translationKrate = coreModule.translationKrate,
+        restActionAwaiter = restActionAwaiter
     )
 
     private val unlinkLeftDiscordMemberUseCase = UnlinkLeftDiscordMemberUseCase(
@@ -107,7 +111,7 @@ class LinkModule(
                 multiplatformCommand = coreModule.multiplatformCommand,
                 commandExceptionHandler = coreModule.commandExceptionHandler,
                 platformServer = coreModule.platformServer
-            ).create(),
+            ).build(),
             UnlinkLiteralArgumentBuilder(
                 executor = UnlinkCommandExecutor(
                     linkedPlayerRepository = linkedPlayerRepository,
@@ -119,7 +123,7 @@ class LinkModule(
                 multiplatformCommand = coreModule.multiplatformCommand,
                 commandExceptionHandler = coreModule.commandExceptionHandler,
                 platformServer = coreModule.platformServer
-            ).create()
+            ).build()
         )
     }
 

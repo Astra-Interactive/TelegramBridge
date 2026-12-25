@@ -11,6 +11,7 @@ import ru.astrainteractive.klibs.kstorage.api.asCachedKrate
 import ru.astrainteractive.klibs.kstorage.api.impl.DefaultMutableKrate
 import ru.astrainteractive.messagebridge.core.api.config.model.PluginConfiguration
 import ru.astrainteractive.messagebridge.messenger.api.model.MessageRef
+import ru.astrainteractive.messagebridge.messenger.api.model.MinecraftMessageId
 import ru.astrainteractive.messagebridge.messenger.api.model.Text
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -21,9 +22,9 @@ class DiscordRelayedMessageCacheTest {
         author = "Steve",
         uuid = "8667ba71-b85a-4004-af54-457a9734eed7",
         text = "hello",
-        ref = MessageRef.Minecraft(messageId = "mc-1")
+        ref = MessageRef.Minecraft(messageId = MinecraftMessageId("mc-1"))
     )
-    private val otherText = text.copy(text = "bye", ref = MessageRef.Minecraft(messageId = "mc-2"))
+    private val otherText = text.copy(text = "bye", ref = MessageRef.Minecraft(messageId = MinecraftMessageId("mc-2")))
 
     private fun cache(capacity: Int): DiscordRelayedMessageCache {
         val config = PluginConfiguration(jdaConfig = PluginConfiguration.JdaConfig(relayedMessageCacheSize = capacity))

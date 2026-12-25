@@ -32,6 +32,7 @@ import ru.astrainteractive.messagebridge.messenger.api.discord.model.DiscordMemb
 import ru.astrainteractive.messagebridge.messenger.api.discord.model.DiscordUserId
 import ru.astrainteractive.messagebridge.messenger.api.fake.FakeBEventConsumer
 import ru.astrainteractive.messagebridge.messenger.api.model.Interception
+import ru.astrainteractive.messagebridge.messenger.discord.connection.JdaRestActionAwaiter
 import ru.astrainteractive.messagebridge.messenger.discord.fake.jdaFake
 import ru.astrainteractive.messagebridge.messenger.discord.message.DiscordCommandHandler
 import ru.astrainteractive.messagebridge.messenger.discord.message.DiscordMessageSender
@@ -54,7 +55,7 @@ class DiscordEventsTest {
         ),
         commandMapper = DiscordCommandMapper(),
         commandHandler = DiscordCommandHandler(
-            messageSender = DiscordMessageSender(),
+            messageSender = DiscordMessageSender(JdaRestActionAwaiter()),
             platformServer = jdaFake(emptyMap()),
             translationKrate = DefaultMutableKrate(factory = { PluginTranslation() }, loader = { null }).asCachedKrate()
         ),
@@ -66,7 +67,7 @@ class DiscordEventsTest {
                     .asCachedKrate()
             )
         ),
-        messageSender = DiscordMessageSender(),
+        messageSender = DiscordMessageSender(JdaRestActionAwaiter()),
         messageInterceptors = listOf(
             MessageInterceptor { event ->
                 interceptedContents += event.message.contentRaw
@@ -125,7 +126,9 @@ class DiscordEventsTest {
 
             eventManager.handle(directMessage("1234"))
             runCurrent()
-            messageEventListener.coroutineContext.job.children.toList().joinAll()
+            messageEventListener.coroutineContext.job.children
+                .toList()
+                .joinAll()
 
             assertEquals(listOf("1234"), interceptedContents)
         }

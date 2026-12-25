@@ -73,7 +73,7 @@ class UnlinkLiteralArgumentBuilderTest {
             commandExceptionHandler = FakeCommandExceptionHandler()
         )
         val dispatcher = CommandDispatcher<Any>()
-        dispatcher.register(builder.create())
+        dispatcher.register(builder.build())
         dispatcher.execute(input, Any())
     }
 

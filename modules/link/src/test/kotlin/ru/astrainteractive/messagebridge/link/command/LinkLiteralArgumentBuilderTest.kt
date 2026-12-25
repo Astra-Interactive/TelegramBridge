@@ -52,7 +52,7 @@ class LinkLiteralArgumentBuilderTest {
             commandExceptionHandler = commandExceptionHandler
         )
         val dispatcher = CommandDispatcher<Any>()
-        dispatcher.register(builder.create())
+        dispatcher.register(builder.build())
         dispatcher.execute(input, Any())
     }
 

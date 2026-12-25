@@ -25,7 +25,7 @@ internal class LinkLiteralArgumentBuilder(
         }
     }
 
-    fun create(): LiteralArgumentBuilder<Any> {
+    fun build(): LiteralArgumentBuilder<Any> {
         return with(multiplatformCommand) {
             command("link") {
                 argument(

@@ -13,7 +13,9 @@ import net.dv8tion.jda.api.requests.restaction.CacheRestAction
 import ru.astrainteractive.klibs.mikro.core.util.tryCast
 import ru.astrainteractive.messagebridge.messenger.api.discord.api.DiscordAuthorResolver
 import ru.astrainteractive.messagebridge.messenger.api.model.MessageRef
+import ru.astrainteractive.messagebridge.messenger.api.model.MinecraftMessageId
 import ru.astrainteractive.messagebridge.messenger.api.model.Text
+import ru.astrainteractive.messagebridge.messenger.discord.connection.JdaRestActionAwaiter
 import ru.astrainteractive.messagebridge.messenger.discord.fake.JdaAnswer
 import ru.astrainteractive.messagebridge.messenger.discord.fake.errorResponseExceptionFake
 import ru.astrainteractive.messagebridge.messenger.discord.fake.jdaFake
@@ -37,7 +39,7 @@ class DiscordMemberResolverTest {
         author = "Steve",
         uuid = "8667ba71-b85a-4004-af54-457a9734eed7",
         text = "hi",
-        ref = MessageRef.Minecraft(messageId = "mc-1")
+        ref = MessageRef.Minecraft(messageId = MinecraftMessageId("mc-1"))
     )
     private val resolvedTexts = mutableListOf<Text>()
     private val guildCalls = mutableListOf<String>()
@@ -119,7 +121,8 @@ class DiscordMemberResolverTest {
             DiscordAuthorResolver { text ->
                 resolvedTexts += text
                 discordId
-            }
+            },
+            JdaRestActionAwaiter()
         )
     }
 

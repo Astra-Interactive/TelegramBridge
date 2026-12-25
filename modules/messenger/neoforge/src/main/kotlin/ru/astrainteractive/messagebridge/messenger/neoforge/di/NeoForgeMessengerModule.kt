@@ -20,11 +20,7 @@ class NeoForgeMessengerModule(
         bEventReceiver = bEventChannel,
     )
 
-    val lifecycle = Lifecycle.Lambda(
-        onDisable = {
-            minecraftMessageController.cancel()
-        }
-    )
+    val lifecycle = Lifecycle.Lambda(onDisable = { minecraftMessageController.cancel() })
 
     init {
         NeoForgeEvents(

@@ -47,18 +47,14 @@ internal class TelegramBEventConsumer(
     private suspend fun replyTargetOf(reply: Text.Reply): Int? {
         val target = reply.target ?: return null
         val chatId = tgConfig.chatID.toLongOrNull() ?: return null
-        if (target is MessageRef.Telegram) return target.messageId.takeIf { target.chatId == chatId }
+        if (target is MessageRef.Telegram) return target.messageId.value.takeIf { target.chatId.value == chatId }
         return relayedMessageCache.copyOf(target, chatId)
     }
 
     private fun quoteEntities(text: String, quote: String): List<MessageEntity> {
         val offset = text.indexOf(quote)
         if (offset < 0) return emptyList()
-        val entity = MessageEntity.builder()
-            .type(BLOCKQUOTE_ENTITY)
-            .offset(offset)
-            .length(quote.length)
-            .build()
+        val entity = MessageEntity.builder().type(BLOCKQUOTE_ENTITY).offset(offset).length(quote.length).build()
         return listOf(entity)
     }
 
@@ -98,36 +94,19 @@ internal class TelegramBEventConsumer(
             is Text -> relayText(bEvent)
 
             is PlayerDeathBEvent -> {
-                announce(
-                    translation.player.died(
-                        name = bEvent.name,
-                        cause = bEvent.cause
-                    )
-                )
+                announce(translation.player.died(name = bEvent.name, cause = bEvent.cause))
             }
 
             is PlayerJoinedBEvent -> {
                 if (bEvent.hasPlayedBefore) {
-                    announce(
-                        translation.player.joined(
-                            name = bEvent.name,
-                        )
-                    )
+                    announce(translation.player.joined(name = bEvent.name))
                 } else {
-                    announce(
-                        translation.player.joinedFirstTime(
-                            name = bEvent.name,
-                        )
-                    )
+                    announce(translation.player.joinedFirstTime(name = bEvent.name))
                 }
             }
 
             is PlayerLeaveBEvent -> {
-                announce(
-                    translation.player.left(
-                        name = bEvent.name,
-                    )
-                )
+                announce(translation.player.left(name = bEvent.name))
             }
 
             ServerClosedBEvent -> {

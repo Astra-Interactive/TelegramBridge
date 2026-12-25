@@ -6,7 +6,12 @@ import kotlinx.coroutines.test.TestResult
 import kotlinx.coroutines.test.runTest
 import ru.astrainteractive.messagebridge.link.fake.FakeLinkedPlayerRepository
 import ru.astrainteractive.messagebridge.link.model.MessengerAccount
+import ru.astrainteractive.messagebridge.messenger.api.model.AuthorId
+import ru.astrainteractive.messagebridge.messenger.api.model.ChatId
+import ru.astrainteractive.messagebridge.messenger.api.model.DiscordMessageId
 import ru.astrainteractive.messagebridge.messenger.api.model.MessageRef
+import ru.astrainteractive.messagebridge.messenger.api.model.MinecraftMessageId
+import ru.astrainteractive.messagebridge.messenger.api.model.TelegramMessageId
 import ru.astrainteractive.messagebridge.messenger.api.model.Text
 import java.util.UUID
 import kotlin.test.Test
@@ -32,11 +37,11 @@ class LinkedNameInterceptorTest {
     }
 
     private fun telegram(author: String, authorId: Long, reply: Text.Reply?): Text.Telegram {
-        return Text.Telegram(author = author, text = "hi", authorId = authorId, reply = reply, ref = TG_REF)
+        return Text.Telegram(author = author, text = "hi", authorId = AuthorId(authorId), reply = reply, ref = TG_REF)
     }
 
     private fun discord(author: String, authorId: Long, reply: Text.Reply?): Text.Discord {
-        return Text.Discord(author = author, text = "hi", authorId = authorId, reply = reply, ref = DS_REF)
+        return Text.Discord(author = author, text = "hi", authorId = AuthorId(authorId), reply = reply, ref = DS_REF)
     }
 
     private suspend fun linkSteveAndAlex() {
@@ -80,7 +85,7 @@ class LinkedNameInterceptorTest {
     fun GIVEN_telegram_reply_to_linked_author_WHEN_intercepted_THEN_reply_names_their_minecraft_name(): TestResult {
         return runTest {
             linkSteveAndAlex()
-            val reply = Text.Reply(author = "a_tg", authorId = ALEX_TG, text = "hello", target = null)
+            val reply = Text.Reply(author = "a_tg", authorId = AuthorId(ALEX_TG), text = "hello", target = null)
 
             val text = interceptor.intercept(telegram(author = "s_tg", authorId = STEVE_TG, reply = reply))
 
@@ -92,7 +97,7 @@ class LinkedNameInterceptorTest {
     fun GIVEN_discord_reply_to_linked_author_WHEN_intercepted_THEN_reply_names_their_minecraft_name(): TestResult {
         return runTest {
             linkSteveAndAlex()
-            val reply = Text.Reply(author = "Alexa", authorId = ALEX_DS, text = "hello", target = null)
+            val reply = Text.Reply(author = "Alexa", authorId = AuthorId(ALEX_DS), text = "hello", target = null)
 
             val text = interceptor.intercept(discord(author = "Stevie", authorId = STEVE_DS, reply = reply))
 
@@ -116,7 +121,7 @@ class LinkedNameInterceptorTest {
     fun GIVEN_reply_to_author_who_never_linked_WHEN_intercepted_THEN_reply_is_unchanged(): TestResult {
         return runTest {
             linkSteveAndAlex()
-            val reply = Text.Reply(author = "bob_tg", authorId = BOB_TG, text = "hello", target = null)
+            val reply = Text.Reply(author = "bob_tg", authorId = AuthorId(BOB_TG), text = "hello", target = null)
 
             val text = interceptor.intercept(telegram(author = "s_tg", authorId = STEVE_TG, reply = reply))
 
@@ -132,7 +137,7 @@ class LinkedNameInterceptorTest {
             val original = telegram(
                 author = "s_tg",
                 authorId = STEVE_TG,
-                reply = Text.Reply(author = "a_tg", authorId = ALEX_TG, text = "hello", target = null)
+                reply = Text.Reply(author = "a_tg", authorId = AuthorId(ALEX_TG), text = "hello", target = null)
             )
 
             assertEquals(original, interceptor.intercept(original))
@@ -155,9 +160,9 @@ class LinkedNameInterceptorTest {
     }
 
     private companion object {
-        val MC_REF = MessageRef.Minecraft(messageId = "mc-1")
-        val TG_REF = MessageRef.Telegram(chatId = -1001L, messageId = 1)
-        val DS_REF = MessageRef.Discord(messageId = 1L)
+        val MC_REF = MessageRef.Minecraft(messageId = MinecraftMessageId("mc-1"))
+        val TG_REF = MessageRef.Telegram(chatId = ChatId(-1001L), messageId = TelegramMessageId(1))
+        val DS_REF = MessageRef.Discord(messageId = DiscordMessageId(1L))
         const val STEVE_DS = 4242L
         const val STEVE_TG = 77L
         const val ALEX_DS = 4343L

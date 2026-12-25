@@ -30,6 +30,7 @@ import ru.astrainteractive.messagebridge.messenger.api.model.ServerClosedBEvent
 import ru.astrainteractive.messagebridge.messenger.api.model.ServerOpenBEvent
 import ru.astrainteractive.messagebridge.messenger.bukkit.di.BukkitMessengerModule
 import ru.astrainteractive.messagebridge.messenger.discord.di.JdaMessengerModule
+import ru.astrainteractive.messagebridge.messenger.discord.di.JdaRestModule
 import ru.astrainteractive.messagebridge.messenger.telegram.di.TelegramMessengerModule
 import kotlin.time.Duration.Companion.seconds
 
@@ -45,10 +46,7 @@ internal class RootModule(
         platformServer = BukkitPlatformServer(),
         multiplatformCommand = MultiplatformCommand(PaperMultiplatformCommands()),
         commandRegistrarContextFactory = { mainScope ->
-            PaperCommandRegistrarContext(
-                mainScope = mainScope,
-                plugin = plugin
-            )
+            PaperCommandRegistrarContext(mainScope = mainScope, plugin = plugin)
         }
     )
 
@@ -56,13 +54,16 @@ internal class RootModule(
 
     private val discordMemberLeaves = Channel<DiscordMemberLeave>(Channel.UNLIMITED)
 
+    private val jdaRestModule = JdaRestModule()
+
     private val luckPermsModule = LuckPermsModule(coreModule, LuckPermsProvider.Default)
 
     val linkModule = LinkModule(
         coreModule = coreModule,
         addLinkRole = luckPermsModule.linkRoleRepository::addLinkRole,
         removeLinkedRole = luckPermsModule.linkRoleRepository::removeLinkedRole,
-        memberLeaves = discordMemberLeaves.receiveAsFlow()
+        memberLeaves = discordMemberLeaves.receiveAsFlow(),
+        restActionAwaiter = jdaRestModule.restActionAwaiter
     )
 
     val bukkitMessengerModule = BukkitMessengerModule(
@@ -78,7 +79,8 @@ internal class RootModule(
         messageInterceptors = listOf(linkModule.discordLinkInterceptor),
         authorResolver = linkModule.discordAuthorResolver,
         memberLeaves = discordMemberLeaves,
-        roleChanges = linkModule.discordRoleChanges
+        roleChanges = linkModule.discordRoleChanges,
+        jdaRestModule = jdaRestModule
     )
 
     val telegramMessengerModule = TelegramMessengerModule(

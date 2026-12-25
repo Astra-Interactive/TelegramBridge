@@ -28,10 +28,16 @@ import ru.astrainteractive.messagebridge.core.api.config.model.PluginConfigurati
 import ru.astrainteractive.messagebridge.core.api.config.model.PluginTranslation
 import ru.astrainteractive.messagebridge.messenger.api.discord.api.DiscordAuthorResolver
 import ru.astrainteractive.messagebridge.messenger.api.fake.FakeBEventReceiver
+import ru.astrainteractive.messagebridge.messenger.api.model.AuthorId
+import ru.astrainteractive.messagebridge.messenger.api.model.ChatId
+import ru.astrainteractive.messagebridge.messenger.api.model.DiscordMessageId
 import ru.astrainteractive.messagebridge.messenger.api.model.MessageRef
+import ru.astrainteractive.messagebridge.messenger.api.model.MinecraftMessageId
 import ru.astrainteractive.messagebridge.messenger.api.model.ServerClosedBEvent
 import ru.astrainteractive.messagebridge.messenger.api.model.ServerOpenBEvent
+import ru.astrainteractive.messagebridge.messenger.api.model.TelegramMessageId
 import ru.astrainteractive.messagebridge.messenger.api.model.Text
+import ru.astrainteractive.messagebridge.messenger.discord.connection.JdaRestActionAwaiter
 import ru.astrainteractive.messagebridge.messenger.discord.fake.FakeClock
 import ru.astrainteractive.messagebridge.messenger.discord.fake.FakeWebhookClient
 import ru.astrainteractive.messagebridge.messenger.discord.fake.JdaAnswer
@@ -54,15 +60,9 @@ class DiscordBEventConsumerTest {
     private val sentMessages = mutableListOf<String>()
     private val webhookClient = FakeWebhookClient()
     private val sentMessage: Message = jdaFake(emptyMap())
-    private var sendAnswer = JdaAnswer { args ->
-        args.first()
-            ?.tryCast<Consumer<Message>>()
-            ?.accept(sentMessage)
-    }
+    private var sendAnswer = JdaAnswer { args -> args.first()?.tryCast<Consumer<Message>>()?.accept(sentMessage) }
     private val messageAction: MessageCreateAction = jdaFake(
-        mapOf(
-            "queue" to JdaAnswer { args -> sendAnswer.answer(args) }
-        )
+        mapOf("queue" to JdaAnswer { args -> sendAnswer.answer(args) })
     )
     private var topicEdits = 0
     private var topicManager = JdaAnswer { _ -> throw IllegalStateException("Missing permission MANAGE_CHANNEL") }
@@ -88,19 +88,19 @@ class DiscordBEventConsumerTest {
         author = "Steve",
         uuid = "8667ba71-b85a-4004-af54-457a9734eed7",
         text = "hello",
-        ref = MessageRef.Minecraft(messageId = "mc-1")
+        ref = MessageRef.Minecraft(messageId = MinecraftMessageId("mc-1"))
     )
     private val alexReply = Text.Telegram(
         author = "steve_tg",
         text = "yes",
-        authorId = 1L,
+        authorId = AuthorId(1L),
         reply = Text.Reply(
             author = "Alex",
-            authorId = ALEX_ID,
+            authorId = AuthorId(ALEX_ID),
             text = "hi",
-            target = MessageRef.Discord(messageId = DISCORD_MESSAGE_ID)
+            target = MessageRef.Discord(messageId = DiscordMessageId(DISCORD_MESSAGE_ID))
         ),
-        ref = MessageRef.Telegram(chatId = -1001L, messageId = 10)
+        ref = MessageRef.Telegram(chatId = ChatId(-1001L), messageId = TelegramMessageId(10))
     )
     private val translatedServerTexts = PluginTranslation(
         server = PluginTranslation.Server(
@@ -137,12 +137,13 @@ class DiscordBEventConsumerTest {
             ),
             embedMapper = DiscordEmbedMapper(translationKrate),
             textRelay = DiscordTextRelay(
-                memberResolver = DiscordMemberResolver(DiscordAuthorResolver { _ -> null }),
+                memberResolver = DiscordMemberResolver(DiscordAuthorResolver { _ -> null }, JdaRestActionAwaiter()),
                 webhookMessageMapper = DiscordWebhookMessageMapper(configKrate, translationKrate),
                 relayedMessageCache = relayedMessageCache
             ),
             translationKrate = translationKrate,
-            bEventReceiver = FakeBEventReceiver(emptyFlow())
+            bEventReceiver = FakeBEventReceiver(emptyFlow()),
+            restActionAwaiter = JdaRestActionAwaiter()
         )
     }
 
@@ -248,7 +249,7 @@ class DiscordBEventConsumerTest {
     @Test
     fun GIVEN_telegram_reply_to_a_message_discord_never_saw_WHEN_consumed_THEN_the_subtext_has_no_link(): TestResult {
         return runTest {
-            val unknown = MessageRef.Minecraft(messageId = "relayed-before-restart")
+            val unknown = MessageRef.Minecraft(messageId = MinecraftMessageId("relayed-before-restart"))
 
             consumer(ready).consume(alexReply.copy(reply = alexReply.reply?.copy(target = unknown)))
 
@@ -321,9 +322,9 @@ class DiscordBEventConsumerTest {
             val discordMessage = Text.Discord(
                 author = "Stevie",
                 text = "hi",
-                authorId = 1L,
+                authorId = AuthorId(1L),
                 reply = null,
-                ref = MessageRef.Discord(messageId = 1L)
+                ref = MessageRef.Discord(messageId = DiscordMessageId(1L))
             )
 
             consumer(ready).consume(discordMessage)

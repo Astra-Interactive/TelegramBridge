@@ -9,6 +9,8 @@ import ru.astrainteractive.klibs.mikro.core.logging.Logger
 import ru.astrainteractive.messagebridge.messenger.api.api.BEventConsumer
 import ru.astrainteractive.messagebridge.messenger.api.api.MessageInterceptor
 import ru.astrainteractive.messagebridge.messenger.api.api.intercept
+import ru.astrainteractive.messagebridge.messenger.api.model.AuthorId
+import ru.astrainteractive.messagebridge.messenger.api.model.DiscordMessageId
 import ru.astrainteractive.messagebridge.messenger.api.model.Interception
 import ru.astrainteractive.messagebridge.messenger.api.model.MessageRef
 import ru.astrainteractive.messagebridge.messenger.api.model.Text
@@ -35,18 +37,6 @@ internal class MessageEventListener(
         return interception
     }
 
-    private suspend fun relay(event: MessageReceivedEvent) {
-        bEventConsumer.consume(
-            Text.Discord(
-                author = event.member?.nickname ?: event.author.name,
-                text = event.message.contentRaw,
-                authorId = event.author.idLong,
-                reply = replyMapper.toReply(event.message),
-                ref = MessageRef.Discord(messageId = event.message.idLong),
-            )
-        )
-    }
-
     private suspend fun dispatchMessage(event: MessageReceivedEvent) {
         val command = commandMapper.toCommand(event.message.contentRaw)
         if (command != null) {
@@ -54,7 +44,15 @@ internal class MessageEventListener(
             return
         }
         if (runInterceptors(event) != Interception.Pass) return
-        relay(event)
+        bEventConsumer.consume(
+            Text.Discord(
+                author = event.member?.nickname ?: event.author.name,
+                text = event.message.contentRaw,
+                authorId = AuthorId(event.author.idLong),
+                reply = replyMapper.toReply(event.message),
+                ref = MessageRef.Discord(messageId = DiscordMessageId(event.message.idLong)),
+            )
+        )
     }
 
     fun onMessageReceived(event: MessageReceivedEvent) {

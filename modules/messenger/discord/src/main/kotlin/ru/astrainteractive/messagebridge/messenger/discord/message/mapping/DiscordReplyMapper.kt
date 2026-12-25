@@ -8,6 +8,8 @@ import ru.astrainteractive.klibs.kstorage.api.CachedKrate
 import ru.astrainteractive.klibs.kstorage.api.getValue
 import ru.astrainteractive.messagebridge.core.api.config.model.PluginTranslation
 import ru.astrainteractive.messagebridge.core.api.util.toMessengerText
+import ru.astrainteractive.messagebridge.messenger.api.model.AuthorId
+import ru.astrainteractive.messagebridge.messenger.api.model.DiscordMessageId
 import ru.astrainteractive.messagebridge.messenger.api.model.MessageFrom
 import ru.astrainteractive.messagebridge.messenger.api.model.MessageRef
 import ru.astrainteractive.messagebridge.messenger.api.model.Text
@@ -46,31 +48,24 @@ internal class DiscordReplyMapper(
         )
     }
 
-    private fun serverReply(replied: Message): Text.Reply {
-        return Text.Reply(
-            author = translation.chat.replyServer.toMessengerText(),
-            authorId = null,
-            text = replied.embeds.firstOrNull()?.author?.name ?: replied.contentRaw,
-            target = null
-        )
-    }
-
-    private fun authoredReply(replied: Message): Text.Reply {
-        return Text.Reply(
-            author = replied.member?.nickname ?: replied.author.name,
-            authorId = replied.author.idLong,
-            text = replied.contentRaw,
-            target = MessageRef.Discord(messageId = replied.idLong)
-        )
-    }
-
     suspend fun toReply(message: Message): Text.Reply? {
         if (message.type != MessageType.INLINE_REPLY) return null
         val replied = message.referencedMessage ?: return null
         return when {
             replied.isWebhookMessage -> relayedReply(replied)
-            replied.author.idLong == replied.jda.selfUser.idLong -> serverReply(replied)
-            else -> authoredReply(replied)
+            replied.author.idLong == replied.jda.selfUser.idLong -> Text.Reply(
+                author = translation.chat.replyServer.toMessengerText(),
+                authorId = null,
+                text = replied.embeds.firstOrNull()?.author?.name ?: replied.contentRaw,
+                target = null
+            )
+
+            else -> Text.Reply(
+                author = replied.member?.nickname ?: replied.author.name,
+                authorId = AuthorId(replied.author.idLong),
+                text = replied.contentRaw,
+                target = MessageRef.Discord(messageId = DiscordMessageId(replied.idLong))
+            )
         }
     }
 

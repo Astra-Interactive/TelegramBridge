@@ -12,7 +12,10 @@ import ru.astrainteractive.klibs.kstorage.api.impl.DefaultMutableKrate
 import ru.astrainteractive.klibs.mikro.core.dispatchers.KotlinDispatchers
 import ru.astrainteractive.messagebridge.core.api.config.model.PluginTranslation
 import ru.astrainteractive.messagebridge.messenger.api.fake.FakeBEventReceiver
+import ru.astrainteractive.messagebridge.messenger.api.model.AuthorId
+import ru.astrainteractive.messagebridge.messenger.api.model.ChatId
 import ru.astrainteractive.messagebridge.messenger.api.model.MessageRef
+import ru.astrainteractive.messagebridge.messenger.api.model.TelegramMessageId
 import ru.astrainteractive.messagebridge.messenger.api.model.Text
 import kotlin.test.Test
 
@@ -33,9 +36,9 @@ class NeoForgeBEventConsumerTest {
     private val telegramText = Text.Telegram(
         author = "steve_tg",
         text = "hello",
-        authorId = STEVE_TG,
+        authorId = AuthorId(STEVE_TG),
         reply = null,
-        ref = MessageRef.Telegram(chatId = -1001L, messageId = 1)
+        ref = MessageRef.Telegram(chatId = ChatId(-1001L), messageId = TelegramMessageId(1))
     )
 
     private fun consumer(): NeoForgeBEventConsumer {

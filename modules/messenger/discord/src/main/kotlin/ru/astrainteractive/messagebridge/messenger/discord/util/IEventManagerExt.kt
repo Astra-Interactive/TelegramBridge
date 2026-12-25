@@ -13,9 +13,7 @@ import net.dv8tion.jda.api.hooks.IEventManager
 import ru.astrainteractive.klibs.mikro.core.util.tryCast
 
 internal inline fun <reified T : GenericEvent> IEventManager.flowEvent(): Flow<T> = callbackFlow {
-    val listener = EventListener { event ->
-        event.tryCast<T>()?.let { typedEvent -> trySend(typedEvent) }
-    }
+    val listener = EventListener { event -> event.tryCast<T>()?.let { typedEvent -> trySend(typedEvent) } }
     register(listener)
     awaitClose { unregister(listener) }
 }.buffer(Channel.UNLIMITED)

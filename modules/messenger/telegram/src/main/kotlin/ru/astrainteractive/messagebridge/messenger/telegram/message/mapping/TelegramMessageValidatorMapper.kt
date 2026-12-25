@@ -15,13 +15,9 @@ internal class TelegramMessageValidatorMapper(
     private val tgConfig: PluginConfiguration.TelegramConfig
         get() = config.tgConfig
 
-    private fun isDisplayNameAllowed(name: String): Boolean {
-        return tgConfig.displayNameRegex.toRegex().matches(name)
-    }
-
     fun toValidation(update: Update): TelegramMessageValidation {
         val author = authorMapper.toAuthor(update) ?: return TelegramMessageValidation.NoAuthor
-        if (author is TelegramAuthor.DisplayName && !isDisplayNameAllowed(author.name)) {
+        if (author is TelegramAuthor.DisplayName && !tgConfig.displayNameRegex.toRegex().matches(author.name)) {
             return TelegramMessageValidation.IllegalDisplayName
         }
         val text = update.message?.text
