@@ -13,7 +13,11 @@ import ru.astrainteractive.klibs.kstorage.api.asCachedKrate
 import ru.astrainteractive.klibs.kstorage.api.impl.DefaultMutableKrate
 import ru.astrainteractive.messagebridge.core.api.config.model.PluginConfiguration
 import ru.astrainteractive.messagebridge.core.api.config.model.PluginTranslation
+import ru.astrainteractive.messagebridge.messenger.api.model.AuthorId
+import ru.astrainteractive.messagebridge.messenger.api.model.ChatId
 import ru.astrainteractive.messagebridge.messenger.api.model.MessageRef
+import ru.astrainteractive.messagebridge.messenger.api.model.MinecraftMessageId
+import ru.astrainteractive.messagebridge.messenger.api.model.TelegramMessageId
 import ru.astrainteractive.messagebridge.messenger.api.model.Text
 import ru.astrainteractive.messagebridge.messenger.telegram.relay.memory.TelegramRelayedMessageCache
 import kotlin.test.Test
@@ -74,7 +78,7 @@ class TelegramReplyMapperTest {
             val reply = mapper.toReply(replyTo(replied))
 
             assertEquals(
-                Text.Reply(author = "steve_tg", authorId = STEVE_ID, text = "hello", target = REPLIED_REF),
+                Text.Reply(author = "steve_tg", authorId = AuthorId(STEVE_ID), text = "hello", target = REPLIED_REF),
                 reply
             )
         }
@@ -106,12 +110,15 @@ class TelegramReplyMapperTest {
     fun GIVEN_reply_that_quotes_part_of_message_WHEN_mapped_THEN_text_is_quote(): TestResult {
         return runTest {
             val replied = message(id = 10, from = steve, text = "hello, meet me at spawn")
-            val message = replyTo(replied).apply { quote = TextQuote().apply { text = "at spawn" } }
+            val textQuote = TextQuote()
+            textQuote.text = "at spawn"
+            val message = replyTo(replied)
+            message.quote = textQuote
 
             val reply = mapper.toReply(message)
 
             assertEquals(
-                Text.Reply(author = "steve_tg", authorId = STEVE_ID, text = "at spawn", target = REPLIED_REF),
+                Text.Reply(author = "steve_tg", authorId = AuthorId(STEVE_ID), text = "at spawn", target = REPLIED_REF),
                 reply
             )
         }
@@ -158,7 +165,12 @@ class TelegramReplyMapperTest {
             val reply = mapper.toReply(replyTo(replied))
 
             assertEquals(
-                Text.Reply(author = "HelperBot", authorId = OTHER_BOT_ID, text = "pong", target = REPLIED_REF),
+                Text.Reply(
+                    author = "HelperBot",
+                    authorId = AuthorId(OTHER_BOT_ID),
+                    text = "pong",
+                    target = REPLIED_REF
+                ),
                 reply
             )
         }
@@ -179,7 +191,12 @@ class TelegramReplyMapperTest {
             val reply = mapper.toReply(replyTo(replied))
 
             assertEquals(
-                Text.Reply(author = "steve_tg", authorId = STEVE_ID, text = "different", target = REPLIED_REF),
+                Text.Reply(
+                    author = "steve_tg",
+                    authorId = AuthorId(STEVE_ID),
+                    text = "different",
+                    target = REPLIED_REF
+                ),
                 reply
             )
         }
@@ -213,8 +230,8 @@ class TelegramReplyMapperTest {
     }
 
     private companion object {
-        val REPLIED_REF = MessageRef.Telegram(chatId = CHAT_ID, messageId = 10)
-        val RELAYED_REF = MessageRef.Minecraft(messageId = "mc-1")
+        val REPLIED_REF = MessageRef.Telegram(chatId = ChatId(CHAT_ID), messageId = TelegramMessageId(10))
+        val RELAYED_REF = MessageRef.Minecraft(messageId = MinecraftMessageId("mc-1"))
         const val CHAT_ID = -1001L
         const val OTHER_CHAT_ID = -1002L
         const val TOPIC_ID = 7

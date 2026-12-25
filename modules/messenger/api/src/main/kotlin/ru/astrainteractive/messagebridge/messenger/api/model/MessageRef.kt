@@ -8,19 +8,23 @@ sealed interface MessageRef {
     @Serializable
     @SerialName("TelegramMessageRef")
     data class Telegram(
-        val chatId: Long,
-        val messageId: Int
+        @SerialName("chatId")
+        val chatId: ChatId,
+        @SerialName("messageId")
+        val messageId: TelegramMessageId
     ) : MessageRef
 
     @Serializable
     @SerialName("DiscordMessageRef")
     data class Discord(
-        val messageId: Long
+        @SerialName("messageId")
+        val messageId: DiscordMessageId
     ) : MessageRef
 
     @Serializable
     @SerialName("MinecraftMessageRef")
     data class Minecraft(
-        val messageId: String
+        @SerialName("messageId")
+        val messageId: MinecraftMessageId
     ) : MessageRef
 }

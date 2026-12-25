@@ -20,11 +20,7 @@ class ForgeMessengerModule(
         bEventReceiver = bEventChannel,
     )
 
-    val lifecycle = Lifecycle.Lambda(
-        onDisable = {
-            minecraftMessageController.cancel()
-        }
-    )
+    val lifecycle = Lifecycle.Lambda(onDisable = { minecraftMessageController.cancel() })
 
     init {
         ForgeEvents(

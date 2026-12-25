@@ -16,13 +16,14 @@ import ru.astrainteractive.klibs.mikro.core.coroutines.propagateCancellationExce
 import ru.astrainteractive.klibs.mikro.core.logging.JUtiltLogger
 import ru.astrainteractive.klibs.mikro.core.logging.Logger
 import ru.astrainteractive.klibs.mikro.core.util.tryCast
+import ru.astrainteractive.messagebridge.messenger.api.discord.api.RestActionAwaiter
 import ru.astrainteractive.messagebridge.messenger.api.discord.model.DiscordRoleChange
 import ru.astrainteractive.messagebridge.messenger.discord.model.DiscordChannel
-import ru.astrainteractive.messagebridge.messenger.discord.util.await
 
 internal class DiscordRoleUpdater(
     private val discordChannel: Flow<DiscordChannel>,
-    roleChanges: Flow<DiscordRoleChange>
+    roleChanges: Flow<DiscordRoleChange>,
+    private val restActionAwaiter: RestActionAwaiter
 ) : CoroutineFeature by CoroutineFeature.IO.withTimings(),
     Logger by JUtiltLogger("MessageBridge-DiscordRoleUpdater") {
 
@@ -48,7 +49,7 @@ internal class DiscordRoleUpdater(
             error { "#update could not find role ${change.roleId}" }
             return
         }
-        runCatching { change.restAction(guild, role).await() }
+        runCatching { restActionAwaiter.await(change.restAction(guild, role)) }
             .propagateCancellationException()
             .onFailure { t -> warn { "#update could not apply $change: ${t.message}" } }
     }

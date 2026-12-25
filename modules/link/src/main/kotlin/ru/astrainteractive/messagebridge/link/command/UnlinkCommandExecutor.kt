@@ -31,11 +31,6 @@ internal class UnlinkCommandExecutor(
         ) : Intent
     }
 
-    private fun reportFailure(sender: KAudience, uuid: UUID, failure: Throwable) {
-        error(failure) { "#unlink could not unlink $uuid" }
-        sender.sendMessage(translation.commandError.unknownError)
-    }
-
     private suspend fun unlink(
         uuid: UUID,
         sender: KAudience,
@@ -43,7 +38,8 @@ internal class UnlinkCommandExecutor(
         unlinkedText: LocalizableComponent
     ) {
         val unlinked = linkedPlayerRepository.deleteByUuid(uuid).getOrElse { t ->
-            reportFailure(sender, uuid, t)
+            error(t) { "#unlink could not unlink $uuid" }
+            sender.sendMessage(translation.commandError.unknownError)
             return
         }
         linkRoleRepository.removeLinkedRole(uuid)

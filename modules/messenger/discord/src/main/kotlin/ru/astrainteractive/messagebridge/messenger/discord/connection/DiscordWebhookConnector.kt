@@ -7,11 +7,12 @@ import kotlinx.coroutines.flow.flow
 import net.dv8tion.jda.api.JDA
 import ru.astrainteractive.klibs.mikro.core.logging.JUtiltLogger
 import ru.astrainteractive.klibs.mikro.core.logging.Logger
-import ru.astrainteractive.messagebridge.messenger.discord.util.await
+import ru.astrainteractive.messagebridge.messenger.api.discord.api.RestActionAwaiter
 import java.util.concurrent.ThreadFactory
 
-internal class DiscordWebhookConnector :
-    Logger by JUtiltLogger("MessageBridge-DiscordWebhookConnector") {
+internal class DiscordWebhookConnector(
+    private val restActionAwaiter: RestActionAwaiter
+) : Logger by JUtiltLogger("MessageBridge-DiscordWebhookConnector") {
     @Suppress("ThreadPrimitive")
     private fun daemonThreadFactory(): ThreadFactory {
         return ThreadFactory { job: Runnable? ->
@@ -26,12 +27,9 @@ internal class DiscordWebhookConnector :
         return flow {
             jda.awaitReady()
             val channel = jda.getTextChannelById(channelId) ?: error("Could not find channel $channelId")
-            val webhook = channel.retrieveWebhooks()
-                .await()
+            val webhook = restActionAwaiter.await(channel.retrieveWebhooks())
                 .firstOrNull { existingWebhook -> existingWebhook.name == "BRIDGE_HOOK_$channelId" }
-                ?: channel
-                    .createWebhook("BRIDGE_HOOK_$channelId")
-                    .await()
+                ?: restActionAwaiter.await(channel.createWebhook("BRIDGE_HOOK_$channelId"))
             verbose { "#connect channel: $channelId, url: ${webhook.url}" }
             val client = WebhookClientBuilder(webhook.url)
                 .setHttpClient(jda.httpClient)

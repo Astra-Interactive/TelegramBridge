@@ -49,16 +49,15 @@ internal class TelegramMessageSender(
         topicId: Int? = null,
         entities: List<MessageEntity> = emptyList()
     ): Message? {
-        val sendMessage = SendMessage(chatId, text).apply {
-            replyParameters = replyToMessageId?.let { messageId ->
-                ReplyParameters.builder()
-                    .messageId(messageId)
-                    .allowSendingWithoutReply(true)
-                    .build()
-            }
-            messageThreadId = topicId
-            if (entities.isNotEmpty()) this.entities = entities
+        val sendMessage = SendMessage(chatId, text)
+        sendMessage.replyParameters = replyToMessageId?.let { messageId ->
+            ReplyParameters.builder()
+                .messageId(messageId)
+                .allowSendingWithoutReply(true)
+                .build()
         }
+        sendMessage.messageThreadId = topicId
+        if (entities.isNotEmpty()) sendMessage.entities = entities
         return executeAfterFloodWait(sendMessage)
             .onFailure { t -> error { "#send could not send a message to chat $chatId: $t" } }
             .getOrNull()

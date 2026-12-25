@@ -31,33 +31,31 @@ class CoreModule(
     val dispatchers: KotlinDispatchers,
     val platformServer: PlatformServer,
     val multiplatformCommand: MultiplatformCommand,
-    commandRegistrarContextFactory: (mainScope: CoroutineScope) -> CommandRegistrarContext
+    commandRegistrarContextFactory: CommandRegistrarContextFactory
 ) {
+    fun interface CommandRegistrarContextFactory {
+        operator fun invoke(mainScope: CoroutineScope): CommandRegistrarContext
+    }
+
     val ioScope = CoroutineFeature
-        .Default(dispatchers.IO + SupervisorJob() + createCoroutineExceptionHandler())
+        .Default(dispatchers.IO + SupervisorJob() + buildCoroutineExceptionHandler())
         .withTimings()
 
     val mainScope: CoroutineScope by lazy {
         CoroutineFeature
-            .Default(dispatchers.Main + SupervisorJob() + createCoroutineExceptionHandler())
+            .Default(dispatchers.Main + SupervisorJob() + buildCoroutineExceptionHandler())
             .withTimings()
     }
 
     val unconfinedScope = CoroutineFeature
-        .Default(dispatchers.Unconfined + SupervisorJob() + createCoroutineExceptionHandler())
+        .Default(dispatchers.Unconfined + SupervisorJob() + buildCoroutineExceptionHandler())
         .withTimings()
     val commandRegistrarContext = commandRegistrarContextFactory.invoke(unconfinedScope)
 
     val clock: Clock = Clock.System
 
-    val configuration: YamlConfiguration = Yaml.default.configuration.copy(
-        encodeDefaults = true,
-        strictMode = false
-    )
-    val yaml: Yaml = Yaml(
-        serializersModule = Yaml.default.serializersModule,
-        configuration = configuration
-    )
+    val configuration: YamlConfiguration = Yaml.default.configuration.copy(encodeDefaults = true, strictMode = false)
+    val yaml: Yaml = Yaml(serializersModule = Yaml.default.serializersModule, configuration = configuration)
     val yamlStringFormat = yaml
 
     val configKrate = DefaultMutableKrate(
@@ -99,8 +97,8 @@ class CoreModule(
         }
     )
 
-    private fun createCoroutineExceptionHandler() = CoroutineExceptionHandler { _, throwable ->
+    private fun buildCoroutineExceptionHandler() = CoroutineExceptionHandler { _, t ->
         val logger = JUtiltLogger("MessageBridge-CoroutineExceptionHandler")
-        logger.error(throwable) { "Error happened inside global coroutine scope!" }
+        logger.error(t) { "Error happened inside global coroutine scope!" }
     }
 }

@@ -20,6 +20,7 @@ import net.dv8tion.jda.api.requests.restaction.CacheRestAction
 import ru.astrainteractive.klibs.kstorage.api.asCachedKrate
 import ru.astrainteractive.klibs.kstorage.api.impl.DefaultMutableKrate
 import ru.astrainteractive.klibs.mikro.core.util.tryCast
+import ru.astrainteractive.messagebridge.core.api.config.model.ChannelId
 import ru.astrainteractive.messagebridge.core.api.config.model.PluginConfiguration
 import ru.astrainteractive.messagebridge.core.api.config.model.PluginTranslation
 import ru.astrainteractive.messagebridge.core.api.util.toMessengerText
@@ -32,6 +33,7 @@ import ru.astrainteractive.messagebridge.link.usecase.GrantLinkedDiscordRoleUseC
 import ru.astrainteractive.messagebridge.link.usecase.LinkAccountUseCase
 import ru.astrainteractive.messagebridge.messenger.api.discord.model.DiscordRoleChange
 import ru.astrainteractive.messagebridge.messenger.api.model.Interception
+import ru.astrainteractive.messagebridge.messenger.discord.di.JdaRestModule
 import ru.astrainteractive.messagebridge.messenger.discord.fake.JdaAnswer
 import ru.astrainteractive.messagebridge.messenger.discord.fake.errorResponseExceptionFake
 import ru.astrainteractive.messagebridge.messenger.discord.fake.jdaFake
@@ -54,7 +56,7 @@ class DiscordLinkInterceptorTest {
     private val configKrate = DefaultMutableKrate(
         factory = {
             PluginConfiguration(
-                jdaConfig = PluginConfiguration.JdaConfig(channelId = BRIDGE_CHANNEL_ID),
+                jdaConfig = PluginConfiguration.JdaConfig(channelId = ChannelId(BRIDGE_CHANNEL_ID)),
                 link = PluginConfiguration.Link(linkDiscordRole = "$ROLE_ID", linkLuckPermsRole = "verified")
             )
         },
@@ -83,12 +85,7 @@ class DiscordLinkInterceptorTest {
             }
         )
     )
-    private val guild: Guild = jdaFake(
-        mapOf(
-            "getName" to "Bridge",
-            "retrieveMemberById" to memberRequest
-        )
-    )
+    private val guild: Guild = jdaFake(mapOf("getName" to "Bridge", "retrieveMemberById" to memberRequest))
     private val linkCodeRepository = InMemoryLinkCodeRepository()
     private val linkedPlayerRepository = FakeLinkedPlayerRepository()
     private val interceptor = DiscordLinkInterceptor(
@@ -102,7 +99,8 @@ class DiscordLinkInterceptorTest {
             roleChanges = roleChanges
         ),
         configKrate = configKrate,
-        translationKrate = DefaultMutableKrate(factory = { translation }, loader = { null }).asCachedKrate()
+        translationKrate = DefaultMutableKrate(factory = { translation }, loader = { null }).asCachedKrate(),
+        restActionAwaiter = JdaRestModule().restActionAwaiter
     )
     private val steve = CodeUser(name = "Steve", uuid = UUID.fromString("5e4a7f7a-0000-4000-8000-000000000002"))
     private val stevie: Member = jdaFake(

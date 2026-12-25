@@ -17,7 +17,7 @@ internal class DiscordMessageRelevanceMapper(
             event.isWebhookMessage -> DiscordMessageRelevance.WebhookMessage
             event.author.isBot -> DiscordMessageRelevance.BotAuthor
             event.channelType == ChannelType.PRIVATE -> DiscordMessageRelevance.PrivateMessage
-            event.message.channelId != config.jdaConfig.channelId -> DiscordMessageRelevance.WrongChannel
+            event.message.channelId != config.jdaConfig.channelId.value -> DiscordMessageRelevance.WrongChannel
             else -> DiscordMessageRelevance.Relevant
         }
     }

@@ -8,11 +8,11 @@ import java.util.Collections
 class FakeCommandExceptionHandler : CommandExceptionHandler {
     val failures: MutableList<Throwable> = Collections.synchronizedList(mutableListOf())
 
-    override fun handle(ctx: CommandContext<Any>, throwable: Throwable) {
-        failures += throwable
+    override fun handle(ctx: CommandContext<Any>, t: Throwable) {
+        failures += t
     }
 
     override fun coroutineExceptionHandler(ctx: CommandContext<Any>): CoroutineExceptionHandler {
-        return CoroutineExceptionHandler { _, throwable -> failures += throwable }
+        return CoroutineExceptionHandler { _, t -> failures += t }
     }
 }

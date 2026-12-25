@@ -7,6 +7,7 @@ import kotlinx.coroutines.test.runTest
 import net.dv8tion.jda.api.entities.Message
 import net.dv8tion.jda.api.requests.restaction.MessageCreateAction
 import ru.astrainteractive.klibs.mikro.core.util.tryCast
+import ru.astrainteractive.messagebridge.messenger.discord.connection.JdaRestActionAwaiter
 import ru.astrainteractive.messagebridge.messenger.discord.fake.JdaAnswer
 import ru.astrainteractive.messagebridge.messenger.discord.fake.jdaFake
 import java.util.function.Consumer
@@ -37,7 +38,7 @@ class DiscordMessageSenderTest {
     @Test
     fun GIVEN_discord_rejects_the_reply_WHEN_replied_THEN_it_is_requested_once_and_reply_returns(): TestResult {
         return runTest {
-            DiscordMessageSender().reply(message, "hello")
+            DiscordMessageSender(JdaRestActionAwaiter()).reply(message, "hello")
 
             assertEquals(1, replyRequests)
         }

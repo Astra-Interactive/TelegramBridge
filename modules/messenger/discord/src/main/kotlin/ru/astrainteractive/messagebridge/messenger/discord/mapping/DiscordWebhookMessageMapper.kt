@@ -43,24 +43,18 @@ internal class DiscordWebhookMessageMapper(
             .replace("@", "")
     }
 
-    private fun username(event: Text, member: Member?): String {
-        return translation.chat
+    fun toWebhookMessage(event: Text, member: Member?, replyJumpUrl: String?): WebhookMessage {
+        val username = translation.chat
             .toDiscordUsername(playerName = member?.effectiveName ?: event.author, from = event.from.short)
             .toMessengerText()
-    }
-
-    private fun avatarUrl(event: Text, member: Member?): String {
-        return when (event) {
+        val avatarUrl = when (event) {
             is Text.Discord -> error("Can't send discord to discord")
             is Text.Minecraft -> member?.effectiveAvatarUrl ?: "$MC_HEADS_AVATAR_URL${event.uuid}"
             is Text.Telegram -> member?.effectiveAvatarUrl ?: TELEGRAM_AVATAR_URL
         }
-    }
-
-    fun toWebhookMessage(event: Text, member: Member?, replyJumpUrl: String?): WebhookMessage {
         return WebhookMessageBuilder()
-            .setUsername(username(event, member))
-            .setAvatarUrl(avatarUrl(event, member))
+            .setUsername(username)
+            .setAvatarUrl(avatarUrl)
             .setContent(content(event, replyJumpUrl))
             .build()
     }

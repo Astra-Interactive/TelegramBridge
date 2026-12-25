@@ -59,24 +59,24 @@ class TranslationCommandExceptionHandlerTest {
     private fun failingCommand(
         multiplatformCommand: MultiplatformCommand,
         handler: TranslationCommandExceptionHandler,
-        failure: Throwable
+        t: Throwable
     ): LiteralArgumentBuilder<Any> {
         return with(multiplatformCommand) {
             command("fail") {
-                runs(handler::handle) { _ -> throw failure }
+                runs(handler::handle) { _ -> throw t }
             }
         }
     }
 
-    private fun executeFailing(failure: Throwable) {
-        execute(failingCommand(multiplatformCommand, handler, failure), "fail")
+    private fun executeFailing(t: Throwable) {
+        execute(failingCommand(multiplatformCommand, handler, t), "fail")
     }
 
-    private fun executeFailingInBackground(failure: Throwable) {
+    private fun executeFailingInBackground(t: Throwable) {
         val command = with(multiplatformCommand) {
             command("link") {
                 runs(handler::handle) { ctx ->
-                    backgroundScope.launch(handler.coroutineExceptionHandler(ctx)) { throw failure }
+                    backgroundScope.launch(handler.coroutineExceptionHandler(ctx)) { throw t }
                 }
             }
         }
@@ -208,7 +208,7 @@ class TranslationCommandExceptionHandlerTest {
         val command = failingCommand(
             multiplatformCommand = commandBlockCommand,
             handler = commandBlockHandler,
-            failure = NoPermissionException(PluginPermission.Reload)
+            t = NoPermissionException(PluginPermission.Reload)
         )
 
         assertEquals(Command.SINGLE_SUCCESS, execute(command, "fail"))

@@ -21,14 +21,18 @@ import ru.astrainteractive.astralibs.server.player.OnlineKPlayer
 import ru.astrainteractive.klibs.kstorage.api.asCachedKrate
 import ru.astrainteractive.klibs.kstorage.api.impl.DefaultMutableKrate
 import ru.astrainteractive.klibs.mikro.core.util.tryCast
+import ru.astrainteractive.messagebridge.core.api.config.model.ChannelId
 import ru.astrainteractive.messagebridge.core.api.config.model.PluginConfiguration
 import ru.astrainteractive.messagebridge.core.api.config.model.PluginTranslation
 import ru.astrainteractive.messagebridge.messenger.api.api.MessageInterceptor
 import ru.astrainteractive.messagebridge.messenger.api.fake.FakeBEventConsumer
+import ru.astrainteractive.messagebridge.messenger.api.model.AuthorId
 import ru.astrainteractive.messagebridge.messenger.api.model.BEvent
+import ru.astrainteractive.messagebridge.messenger.api.model.DiscordMessageId
 import ru.astrainteractive.messagebridge.messenger.api.model.Interception
 import ru.astrainteractive.messagebridge.messenger.api.model.MessageRef
 import ru.astrainteractive.messagebridge.messenger.api.model.Text
+import ru.astrainteractive.messagebridge.messenger.discord.connection.JdaRestActionAwaiter
 import ru.astrainteractive.messagebridge.messenger.discord.fake.JdaAnswer
 import ru.astrainteractive.messagebridge.messenger.discord.fake.jdaFake
 import ru.astrainteractive.messagebridge.messenger.discord.message.mapping.DiscordCommandMapper
@@ -55,7 +59,9 @@ private object EmptyPlatformServer : PlatformServer {
 
 class MessageEventListenerTest {
     private val configKrate = DefaultMutableKrate(
-        factory = { PluginConfiguration(jdaConfig = PluginConfiguration.JdaConfig(channelId = BRIDGE_CHANNEL_ID)) },
+        factory = {
+            PluginConfiguration(jdaConfig = PluginConfiguration.JdaConfig(channelId = ChannelId(BRIDGE_CHANNEL_ID)))
+        },
         loader = { null }
     ).asCachedKrate()
     private val translationKrate = DefaultMutableKrate(factory = { PluginTranslation() }, loader = { null })
@@ -108,7 +114,7 @@ class MessageEventListenerTest {
     }
 
     private fun listener(vararg interceptors: MessageInterceptor<MessageReceivedEvent>): MessageEventListener {
-        val messageSender = DiscordMessageSender()
+        val messageSender = DiscordMessageSender(JdaRestActionAwaiter())
         return MessageEventListener(
             relevanceMapper = DiscordMessageRelevanceMapper(configKrate = configKrate),
             commandMapper = DiscordCommandMapper(),
@@ -129,7 +135,9 @@ class MessageEventListenerTest {
 
     private suspend fun receive(listener: MessageEventListener, message: Message) {
         listener.onMessageReceived(MessageReceivedEvent(jda, 0, message))
-        listener.coroutineContext.job.children.toList().joinAll()
+        listener.coroutineContext.job.children
+            .toList()
+            .joinAll()
     }
 
     @Test
@@ -140,9 +148,9 @@ class MessageEventListenerTest {
             val relayed = Text.Discord(
                 author = "Stevie",
                 text = "hello",
-                authorId = STEVE_ID,
+                authorId = AuthorId(STEVE_ID),
                 reply = null,
-                ref = MessageRef.Discord(messageId = MESSAGE_ID)
+                ref = MessageRef.Discord(messageId = DiscordMessageId(MESSAGE_ID))
             )
             assertEquals(listOf<BEvent>(relayed), published.sent)
             assertEquals(listOf("hello"), interceptedContents)

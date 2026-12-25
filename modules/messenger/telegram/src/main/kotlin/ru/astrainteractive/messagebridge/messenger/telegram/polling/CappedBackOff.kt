@@ -35,9 +35,7 @@ internal class CappedBackOff(
     }
 
     override fun nextBackOffMillis(): Long {
-        val current = currentInterval.getAndUpdate { previous ->
-            (previous * multiplier).coerceAtMost(maxInterval)
-        }
+        val current = currentInterval.getAndUpdate { previous -> (previous * multiplier).coerceAtMost(maxInterval) }
         return current.randomized().inWholeMilliseconds
     }
 

@@ -16,7 +16,11 @@ import ru.astrainteractive.klibs.kstorage.api.asCachedKrate
 import ru.astrainteractive.klibs.kstorage.api.impl.DefaultMutableKrate
 import ru.astrainteractive.messagebridge.core.api.config.model.PluginConfiguration
 import ru.astrainteractive.messagebridge.core.api.config.model.PluginTranslation
+import ru.astrainteractive.messagebridge.messenger.api.model.AuthorId
+import ru.astrainteractive.messagebridge.messenger.api.model.ChatId
+import ru.astrainteractive.messagebridge.messenger.api.model.DiscordMessageId
 import ru.astrainteractive.messagebridge.messenger.api.model.MessageRef
+import ru.astrainteractive.messagebridge.messenger.api.model.TelegramMessageId
 import ru.astrainteractive.messagebridge.messenger.api.model.Text
 import ru.astrainteractive.messagebridge.messenger.discord.fake.jdaFake
 import ru.astrainteractive.messagebridge.messenger.discord.relay.DiscordRelayedMessageCache
@@ -39,9 +43,9 @@ class DiscordReplyMapperTest {
     private val relayedTelegramMessage = Text.Telegram(
         author = "steve_tg",
         text = "hello from telegram",
-        authorId = STEVE_ID,
+        authorId = AuthorId(STEVE_ID),
         reply = null,
-        ref = MessageRef.Telegram(chatId = -1001L, messageId = 10)
+        ref = MessageRef.Telegram(chatId = ChatId(-1001L), messageId = TelegramMessageId(10))
     )
 
     private fun user(name: String, id: Long): User = jdaFake(mapOf("getName" to name, "getIdLong" to id))
@@ -67,10 +71,7 @@ class DiscordReplyMapperTest {
     )
 
     private fun message(type: MessageType, referenced: Message?): Message = jdaFake(
-        mapOf(
-            "getType" to type,
-            "getReferencedMessage" to referenced
-        )
+        mapOf("getType" to type, "getReferencedMessage" to referenced)
     )
 
     private fun replyTo(replied: Message): Message = message(type = MessageType.INLINE_REPLY, referenced = replied)
@@ -97,7 +98,7 @@ class DiscordReplyMapperTest {
             val reply = mapper.toReply(replyTo(replied))
 
             assertEquals(
-                Text.Reply(author = "Stevie", authorId = STEVE_ID, text = "hello", target = REPLIED_REF),
+                Text.Reply(author = "Stevie", authorId = AuthorId(STEVE_ID), text = "hello", target = REPLIED_REF),
                 reply
             )
         }
@@ -110,7 +111,10 @@ class DiscordReplyMapperTest {
 
             val reply = mapper.toReply(replyTo(replied))
 
-            assertEquals(Text.Reply(author = "steve", authorId = STEVE_ID, text = "hello", target = REPLIED_REF), reply)
+            assertEquals(
+                Text.Reply(author = "steve", authorId = AuthorId(STEVE_ID), text = "hello", target = REPLIED_REF),
+                reply
+            )
         }
     }
 
@@ -222,7 +226,7 @@ class DiscordReplyMapperTest {
             val reply = mapper.toReply(replyTo(replied))
 
             assertEquals(
-                Text.Reply(author = "Helper", authorId = OTHER_BOT_ID, text = "hello", target = REPLIED_REF),
+                Text.Reply(author = "Helper", authorId = AuthorId(OTHER_BOT_ID), text = "hello", target = REPLIED_REF),
                 reply
             )
         }
@@ -230,7 +234,7 @@ class DiscordReplyMapperTest {
 
     private companion object {
         const val REPLIED_ID = 500L
-        val REPLIED_REF = MessageRef.Discord(messageId = REPLIED_ID)
+        val REPLIED_REF = MessageRef.Discord(messageId = DiscordMessageId(REPLIED_ID))
         const val STEVE_ID = 42L
         const val WEBHOOK_ID = 77L
         const val BOT_ID = 99L

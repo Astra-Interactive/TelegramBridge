@@ -4,8 +4,11 @@ import org.telegram.telegrambots.meta.api.objects.Update
 import ru.astrainteractive.messagebridge.messenger.api.api.BEventConsumer
 import ru.astrainteractive.messagebridge.messenger.api.api.MessageInterceptor
 import ru.astrainteractive.messagebridge.messenger.api.api.intercept
+import ru.astrainteractive.messagebridge.messenger.api.model.AuthorId
+import ru.astrainteractive.messagebridge.messenger.api.model.ChatId
 import ru.astrainteractive.messagebridge.messenger.api.model.Interception
 import ru.astrainteractive.messagebridge.messenger.api.model.MessageRef
+import ru.astrainteractive.messagebridge.messenger.api.model.TelegramMessageId
 import ru.astrainteractive.messagebridge.messenger.api.model.Text
 import ru.astrainteractive.messagebridge.messenger.telegram.message.mapping.TelegramCommandMapper
 import ru.astrainteractive.messagebridge.messenger.telegram.message.mapping.TelegramReplyMapper
@@ -44,9 +47,12 @@ internal class TelegramMessageRelay(
             Text.Telegram(
                 author = valid.author,
                 text = valid.text,
-                authorId = valid.authorId,
+                authorId = AuthorId(valid.authorId),
                 reply = replyMapper.toReply(message),
-                ref = MessageRef.Telegram(chatId = message.chatId, messageId = message.messageId),
+                ref = MessageRef.Telegram(
+                    chatId = ChatId(message.chatId),
+                    messageId = TelegramMessageId(message.messageId)
+                ),
             )
         )
     }

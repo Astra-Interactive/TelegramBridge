@@ -16,16 +16,14 @@ internal class LinkAccountUseCase(
     private val linkedPlayerRepository: LinkedPlayerRepository,
     private val linkRoleRepository: LinkRoleRepository
 ) : Logger by JUtiltLogger("MessageBridge-LinkAccountUseCase") {
-    private fun reportFailure(t: Throwable, account: MessengerAccount): LinkResponse {
-        error(t) { "#invoke could not link $account" }
-        return LinkResponse.UnknownError
-    }
-
     suspend operator fun invoke(code: Int, account: MessengerAccount): LinkResponse {
         val codeUser = linkCodeRepository.findUserByCode(code) ?: return LinkResponse.NoCode
         val outcome = linkedPlayerRepository
             .link(uuid = codeUser.uuid, minecraftName = codeUser.name, account = account)
-            .getOrElse { t -> return reportFailure(t, account) }
+            .getOrElse { t ->
+                error(t) { "#invoke could not link $account" }
+                return LinkResponse.UnknownError
+            }
         return when (outcome) {
             LinkOutcome.Linked -> {
                 linkCodeRepository.clearCode(code)

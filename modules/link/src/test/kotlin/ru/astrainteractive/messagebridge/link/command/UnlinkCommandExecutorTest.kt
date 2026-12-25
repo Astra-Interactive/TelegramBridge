@@ -26,10 +26,7 @@ class UnlinkCommandExecutorTest {
     private val linkedPlayerRepository = FakeLinkedPlayerRepository()
     private val linkRoleRepository = FakeLinkRoleRepository()
     private val pluginConfiguration = PluginConfiguration(
-        link = PluginConfiguration.Link(
-            linkDiscordRole = "123456789012345678",
-            linkLuckPermsRole = "verified"
-        )
+        link = PluginConfiguration.Link(linkDiscordRole = "123456789012345678", linkLuckPermsRole = "verified")
     )
     private val roleChanges = Channel<DiscordRoleChange>(Channel.UNLIMITED)
     private val executor = UnlinkCommandExecutor(

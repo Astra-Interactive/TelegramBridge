@@ -8,7 +8,11 @@ import ru.astrainteractive.klibs.kstorage.api.asCachedKrate
 import ru.astrainteractive.klibs.kstorage.api.impl.DefaultMutableKrate
 import ru.astrainteractive.messagebridge.core.api.config.model.PluginConfiguration
 import ru.astrainteractive.messagebridge.core.api.config.model.PluginTranslation
+import ru.astrainteractive.messagebridge.messenger.api.model.AuthorId
+import ru.astrainteractive.messagebridge.messenger.api.model.ChatId
 import ru.astrainteractive.messagebridge.messenger.api.model.MessageRef
+import ru.astrainteractive.messagebridge.messenger.api.model.MinecraftMessageId
+import ru.astrainteractive.messagebridge.messenger.api.model.TelegramMessageId
 import ru.astrainteractive.messagebridge.messenger.api.model.Text
 import ru.astrainteractive.messagebridge.messenger.discord.fake.jdaFake
 import kotlin.test.Test
@@ -19,14 +23,14 @@ class DiscordWebhookMessageMapperTest {
         author = "Steve",
         uuid = "8667ba71-b85a-4004-af54-457a9734eed7",
         text = "hello",
-        ref = MessageRef.Minecraft(messageId = "mc-1")
+        ref = MessageRef.Minecraft(messageId = MinecraftMessageId("mc-1"))
     )
     private val telegramMessage = Text.Telegram(
         author = "steve_tg",
         text = "hi",
-        authorId = 1L,
+        authorId = AuthorId(1L),
         reply = null,
-        ref = MessageRef.Telegram(chatId = -1001L, messageId = 1)
+        ref = MessageRef.Telegram(chatId = ChatId(-1001L), messageId = TelegramMessageId(1))
     )
     private val telegramReply = telegramMessage.copy(
         reply = Text.Reply(author = "Alex", authorId = null, text = "see you at spawn", target = null)

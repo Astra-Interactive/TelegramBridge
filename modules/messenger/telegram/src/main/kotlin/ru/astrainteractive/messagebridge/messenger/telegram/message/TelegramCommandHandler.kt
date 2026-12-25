@@ -20,23 +20,19 @@ internal class TelegramCommandHandler(
 ) : Logger by JUtiltLogger("MessageBridge-TelegramCommandHandler") {
     private val translation by translationKrate
 
-    private suspend fun sendVanilla(chatId: String, originalMessageId: Int?) {
-        val players = platformServer
-            .getOnlinePlayers()
-            .map(OnlineKPlayer::name)
-        val text = translation.onlinePlayers.message(
-            count = players.size,
-            players = players.joinToString(separator = ", "),
-        ).toMessengerText()
-        messageSender.send(chatId, text, originalMessageId)
-    }
-
     suspend fun replyToCommand(command: TelegramCommand, update: Update) {
         val message = update.message ?: return
         val chatId = message.chatId.toString()
         val originalMessageId = message.replyToMessage?.messageId
         when (command) {
-            TelegramCommand.Vanilla -> sendVanilla(chatId, originalMessageId)
+            TelegramCommand.Vanilla -> {
+                val players = platformServer.getOnlinePlayers().map(OnlineKPlayer::name)
+                val text = translation.onlinePlayers.message(
+                    count = players.size,
+                    players = players.joinToString(separator = ", "),
+                ).toMessengerText()
+                messageSender.send(chatId, text, originalMessageId)
+            }
         }
     }
 

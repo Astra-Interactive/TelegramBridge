@@ -17,7 +17,7 @@ class CommandModule(
             translationKrate = coreModule.translationKrate,
             multiplatformCommand = coreModule.multiplatformCommand,
             commandExceptionHandler = coreModule.commandExceptionHandler
-        ).create()
+        ).build()
     )
     val lifecycle = Lifecycle.Lambda(
         onEnable = {

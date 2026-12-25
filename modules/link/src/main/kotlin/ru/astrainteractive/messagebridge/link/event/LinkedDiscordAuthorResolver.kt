@@ -12,9 +12,9 @@ internal class LinkedDiscordAuthorResolver(
 ) : DiscordAuthorResolver, Logger by JUtiltLogger("MessageBridge-LinkedDiscordAuthorResolver") {
     override suspend fun discordUserId(text: Text): Long? {
         val linkedPlayer = when (text) {
-            is Text.Discord -> linkedPlayerRepository.findByDiscordId(text.authorId)
-            is Text.Minecraft -> linkedPlayerRepository.findByUuid(UUID.fromString(text.uuid))
-            is Text.Telegram -> linkedPlayerRepository.findByTelegramId(text.authorId)
+            is Text.Discord -> linkedPlayerRepository.loadByDiscordId(text.authorId.value)
+            is Text.Minecraft -> linkedPlayerRepository.loadByUuid(UUID.fromString(text.uuid))
+            is Text.Telegram -> linkedPlayerRepository.loadByTelegramId(text.authorId.value)
         }
         return linkedPlayer
             .onFailure { t -> error(t) { "#discordUserId could not read the link of ${text.author}" } }

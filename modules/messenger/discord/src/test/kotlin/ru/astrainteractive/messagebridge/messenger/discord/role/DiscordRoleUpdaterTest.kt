@@ -24,6 +24,7 @@ import net.dv8tion.jda.api.exceptions.HierarchyException
 import net.dv8tion.jda.api.requests.restaction.AuditableRestAction
 import ru.astrainteractive.klibs.mikro.core.util.tryCast
 import ru.astrainteractive.messagebridge.messenger.api.discord.model.DiscordRoleChange
+import ru.astrainteractive.messagebridge.messenger.discord.connection.JdaRestActionAwaiter
 import ru.astrainteractive.messagebridge.messenger.discord.fake.FakeWebhookClient
 import ru.astrainteractive.messagebridge.messenger.discord.fake.JdaAnswer
 import ru.astrainteractive.messagebridge.messenger.discord.fake.jdaFake
@@ -61,13 +62,8 @@ class DiscordRoleUpdaterTest {
 
     @Suppress("ForbiddenVoid")
     private fun roleRequest(change: String, args: List<Any?>): AuditableRestAction<Void> {
-        val userId = args.first()
-            ?.tryCast<UserSnowflake>()
-            ?.idLong
-            ?: error("$change got no user")
-        val roleId = args[1]
-            ?.tryCast<Role>()
-            ?.idLong
+        val userId = args.first()?.tryCast<UserSnowflake>()?.idLong ?: error("$change got no user")
+        val roleId = args[1]?.tryCast<Role>()?.idLong
         return jdaFake(
             mapOf(
                 "queue" to JdaAnswer { queueArgs ->
@@ -90,7 +86,11 @@ class DiscordRoleUpdaterTest {
         discordChannel: Flow<DiscordChannel>,
         roleChanges: Flow<DiscordRoleChange> = emptyFlow()
     ): DiscordRoleUpdater {
-        return DiscordRoleUpdater(discordChannel = discordChannel, roleChanges = roleChanges)
+        return DiscordRoleUpdater(
+            discordChannel = discordChannel,
+            roleChanges = roleChanges,
+            restActionAwaiter = JdaRestActionAwaiter()
+        )
     }
 
     @Test
@@ -181,12 +181,11 @@ class DiscordRoleUpdaterTest {
         return runTest {
             usersWhoseRequestJdaCancels += ALEX_ID
             val alexGrant = DiscordRoleChange.Grant(discordUserId = ALEX_ID, roleId = ROLE_ID)
-            val updater = updater(
-                discordChannel = MutableStateFlow(ready),
-                roleChanges = flowOf(alexGrant, steveGrant)
-            )
+            val updater = updater(discordChannel = MutableStateFlow(ready), roleChanges = flowOf(alexGrant, steveGrant))
 
-            updater.coroutineContext.job.children.toList().joinAll()
+            updater.coroutineContext.job.children
+                .toList()
+                .joinAll()
 
             assertEquals(listOf("grant:$STEVE_ID:$ROLE_ID"), appliedChanges)
         }

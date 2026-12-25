@@ -34,13 +34,10 @@ import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 
 class DiscordChannelConnectorTest {
-    private val connector = DiscordChannelConnector(DiscordWebhookConnector())
+    private val connector = DiscordChannelConnector(DiscordWebhookConnector(JdaRestActionAwaiter()))
     private val states = mutableListOf<DiscordChannel>()
     private val bridgeWebhook: Webhook = jdaFake(
-        mapOf(
-            "getName" to "BRIDGE_HOOK_$CHANNEL_ID",
-            "getUrl" to "https://discord.com/api/webhooks/$WEBHOOK_ID/token"
-        )
+        mapOf("getName" to "BRIDGE_HOOK_$CHANNEL_ID", "getUrl" to "https://discord.com/api/webhooks/$WEBHOOK_ID/token")
     )
     private val webhooksRetrieval: RestAction<List<Webhook>> = jdaFake(
         mapOf(

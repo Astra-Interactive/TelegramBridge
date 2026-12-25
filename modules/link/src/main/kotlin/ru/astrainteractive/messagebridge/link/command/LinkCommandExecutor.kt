@@ -28,18 +28,9 @@ internal class LinkCommandExecutor(
         ) : Intent
     }
 
-    private suspend fun link(player: OnlineKPlayer) {
-        val codeUser = CodeUser(
-            name = player.name,
-            uuid = player.uuid
-        )
-        val code = linkCodeRepository.generateCodeForPlayer(codeUser)
-        player.sendMessage(translation.link.codeCreated(code))
-    }
-
     private suspend fun showUserInfo(intent: Intent.UserInfo) {
-        val user = linkedPlayerRepository.findByUuid(intent.targetPlayerUuid).getOrElse { failure ->
-            error(failure) { "#showUserInfo could not read the link of ${intent.targetPlayerUuid}" }
+        val user = linkedPlayerRepository.loadByUuid(intent.targetPlayerUuid).getOrElse { t ->
+            error(t) { "#showUserInfo could not read the link of ${intent.targetPlayerUuid}" }
             intent.sender.sendMessage(translation.commandError.unknownError)
             return
         }
@@ -58,7 +49,12 @@ internal class LinkCommandExecutor(
 
     suspend fun onIntent(intent: Intent) {
         when (intent) {
-            is Intent.Link -> link(intent.player)
+            is Intent.Link -> {
+                val codeUser = CodeUser(name = intent.player.name, uuid = intent.player.uuid)
+                val code = linkCodeRepository.generateCodeForPlayer(codeUser)
+                intent.player.sendMessage(translation.link.codeCreated(code))
+            }
+
             is Intent.UserInfo -> showUserInfo(intent)
         }
     }

@@ -23,6 +23,7 @@ import ru.astrainteractive.klibs.kstorage.api.getValue
 import ru.astrainteractive.messagebridge.core.api.config.model.PluginConfiguration
 import ru.astrainteractive.messagebridge.messenger.api.model.BEvent
 import ru.astrainteractive.messagebridge.messenger.api.model.MessageRef
+import ru.astrainteractive.messagebridge.messenger.api.model.MinecraftMessageId
 import ru.astrainteractive.messagebridge.messenger.api.model.PlayerDeathBEvent
 import ru.astrainteractive.messagebridge.messenger.api.model.PlayerJoinedBEvent
 import ru.astrainteractive.messagebridge.messenger.api.model.PlayerLeaveBEvent
@@ -64,7 +65,7 @@ internal class BukkitEvent(
                 author = event.player.name,
                 text = PlainTextComponentSerializer.plainText().serialize(event.message()),
                 uuid = event.player.uniqueId.toString(),
-                ref = MessageRef.Minecraft(messageId = UUID.randomUUID().toString())
+                ref = MessageRef.Minecraft(messageId = MinecraftMessageId(UUID.randomUUID().toString()))
             )
         }
 

@@ -19,15 +19,15 @@ internal class FakeLinkedPlayerRepository : LinkedPlayerRepository {
         return Result.success(linkedPlayers.values.firstOrNull(predicate))
     }
 
-    override suspend fun findByUuid(uuid: UUID): Result<LinkedPlayer?> {
+    override suspend fun loadByUuid(uuid: UUID): Result<LinkedPlayer?> {
         return find { player -> player.uuid == uuid }
     }
 
-    override suspend fun findByDiscordId(discordId: Long): Result<LinkedPlayer?> {
+    override suspend fun loadByDiscordId(discordId: Long): Result<LinkedPlayer?> {
         return find { player -> player.discord?.id == discordId }
     }
 
-    override suspend fun findByTelegramId(telegramId: Long): Result<LinkedPlayer?> {
+    override suspend fun loadByTelegramId(telegramId: Long): Result<LinkedPlayer?> {
         return find { player -> player.telegram?.id == telegramId }
     }
 

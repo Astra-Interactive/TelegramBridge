@@ -18,21 +18,17 @@ internal class DiscordCommandHandler(
 ) : Logger by JUtiltLogger("MessageBridge-DiscordCommandHandler") {
     private val translation by translationKrate
 
-    private suspend fun sendVanilla(event: MessageReceivedEvent) {
-        verbose { "#sendVanilla !vanilla executed" }
-        val players = platformServer
-            .getOnlinePlayers()
-            .map(OnlineKPlayer::name)
-        val text = translation.onlinePlayers.message(
-            count = players.size,
-            players = players.joinToString(separator = ", "),
-        ).toMessengerText()
-        messageSender.reply(event.message, text)
-    }
-
     suspend fun replyToCommand(command: DiscordCommand, event: MessageReceivedEvent) {
         when (command) {
-            DiscordCommand.Vanilla -> sendVanilla(event)
+            DiscordCommand.Vanilla -> {
+                verbose { "#replyToCommand !vanilla executed" }
+                val players = platformServer.getOnlinePlayers().map(OnlineKPlayer::name)
+                val text = translation.onlinePlayers.message(
+                    count = players.size,
+                    players = players.joinToString(separator = ", "),
+                ).toMessengerText()
+                messageSender.reply(event.message, text)
+            }
         }
     }
 }

@@ -25,20 +25,20 @@ internal class LinkedNameInterceptor(
         findLinkedPlayer: suspend (Long) -> Result<LinkedPlayer?>
     ): Text.Reply? {
         val authorId = reply?.authorId ?: return reply
-        val author = linkedName(authorId, findLinkedPlayer) ?: return reply
+        val author = linkedName(authorId.value, findLinkedPlayer) ?: return reply
         return reply.copy(author = author)
     }
 
     override suspend fun intercept(text: Text): Text {
         return when (text) {
             is Text.Discord -> text.copy(
-                author = linkedName(text.authorId, linkedPlayerRepository::findByDiscordId) ?: text.author,
-                reply = linkedReply(text.reply, linkedPlayerRepository::findByDiscordId)
+                author = linkedName(text.authorId.value, linkedPlayerRepository::loadByDiscordId) ?: text.author,
+                reply = linkedReply(text.reply, linkedPlayerRepository::loadByDiscordId)
             )
 
             is Text.Telegram -> text.copy(
-                author = linkedName(text.authorId, linkedPlayerRepository::findByTelegramId) ?: text.author,
-                reply = linkedReply(text.reply, linkedPlayerRepository::findByTelegramId)
+                author = linkedName(text.authorId.value, linkedPlayerRepository::loadByTelegramId) ?: text.author,
+                reply = linkedReply(text.reply, linkedPlayerRepository::loadByTelegramId)
             )
 
             is Text.Minecraft -> text

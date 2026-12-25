@@ -16,6 +16,7 @@ import ru.astrainteractive.klibs.mikro.core.logging.Logger
 import ru.astrainteractive.messagebridge.core.api.config.model.PluginConfiguration
 import ru.astrainteractive.messagebridge.messenger.api.api.BEventConsumer
 import ru.astrainteractive.messagebridge.messenger.api.model.MessageRef
+import ru.astrainteractive.messagebridge.messenger.api.model.MinecraftMessageId
 import ru.astrainteractive.messagebridge.messenger.api.model.PlayerDeathBEvent
 import ru.astrainteractive.messagebridge.messenger.api.model.PlayerJoinedBEvent
 import ru.astrainteractive.messagebridge.messenger.api.model.PlayerLeaveBEvent
@@ -33,12 +34,10 @@ internal class NeoForgeEvents(
         .onEach { verbose { "#playerLoggedOutEvent" } }
         .filter { config.displayLeaveMessage }
         .onEach { event ->
-            val serverEvent = PlayerLeaveBEvent(
-                name = event.entity.name.string,
-                uuid = event.entity.uuid.toString()
-            )
+            val serverEvent = PlayerLeaveBEvent(name = event.entity.name.string, uuid = event.entity.uuid.toString())
             bEventConsumer.consume(serverEvent)
-        }.launchIn(ioScope)
+        }
+        .launchIn(ioScope)
 
     val playerLoggedInEvent = flowEvent<PlayerEvent.PlayerLoggedInEvent>()
         .onEach { verbose { "#playerLoggedInEvent" } }
@@ -54,7 +53,8 @@ internal class NeoForgeEvents(
                 hasPlayedBefore = true
             )
             bEventConsumer.consume(serverEvent)
-        }.launchIn(ioScope)
+        }
+        .launchIn(ioScope)
 
     val livingDeathEvent = flowEvent<LivingDeathEvent>()
         .onEach { verbose { "#livingDeathEvent" } }
@@ -68,7 +68,8 @@ internal class NeoForgeEvents(
                 uuid = event.entity.uuid.toString()
             )
             bEventConsumer.consume(serverEvent)
-        }.launchIn(ioScope)
+        }
+        .launchIn(ioScope)
 
     val serverChatEvent = flowEvent<ServerChatEvent>()
         .onEach { verbose { "#serverChatEvent" } }
@@ -77,8 +78,9 @@ internal class NeoForgeEvents(
                 author = event.player.name.string,
                 text = event.message.string,
                 uuid = event.player.uuid.toString(),
-                ref = MessageRef.Minecraft(messageId = UUID.randomUUID().toString())
+                ref = MessageRef.Minecraft(messageId = MinecraftMessageId(UUID.randomUUID().toString()))
             )
             bEventConsumer.consume(serverEvent)
-        }.launchIn(ioScope)
+        }
+        .launchIn(ioScope)
 }

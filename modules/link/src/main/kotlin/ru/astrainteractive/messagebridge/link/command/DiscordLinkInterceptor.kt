@@ -16,16 +16,16 @@ import ru.astrainteractive.klibs.mikro.core.util.tryCast
 import ru.astrainteractive.messagebridge.core.api.config.model.PluginConfiguration
 import ru.astrainteractive.messagebridge.core.api.config.model.PluginTranslation
 import ru.astrainteractive.messagebridge.core.api.util.toMessengerText
+import ru.astrainteractive.messagebridge.link.code.model.CodeUser
 import ru.astrainteractive.messagebridge.link.model.BridgeChannelNotFoundError
 import ru.astrainteractive.messagebridge.link.model.LinkResponse
 import ru.astrainteractive.messagebridge.link.model.MessengerAccount
 import ru.astrainteractive.messagebridge.link.usecase.GrantLinkedDiscordRoleUseCase
 import ru.astrainteractive.messagebridge.link.usecase.LinkAccountUseCase
-import ru.astrainteractive.messagebridge.link.util.INVALID_LINK_CODE
 import ru.astrainteractive.messagebridge.link.util.asMessage
 import ru.astrainteractive.messagebridge.link.util.toLinkCode
 import ru.astrainteractive.messagebridge.messenger.api.api.MessageInterceptor
-import ru.astrainteractive.messagebridge.messenger.api.discord.util.await
+import ru.astrainteractive.messagebridge.messenger.api.discord.api.RestActionAwaiter
 import ru.astrainteractive.messagebridge.messenger.api.model.Interception
 import kotlin.Result.Companion.success
 
@@ -33,25 +33,26 @@ internal class DiscordLinkInterceptor(
     private val linkAccountUseCase: LinkAccountUseCase,
     private val grantLinkedDiscordRoleUseCase: GrantLinkedDiscordRoleUseCase,
     configKrate: CachedKrate<PluginConfiguration>,
-    translationKrate: CachedKrate<PluginTranslation>
+    translationKrate: CachedKrate<PluginTranslation>,
+    private val restActionAwaiter: RestActionAwaiter
 ) : MessageInterceptor<MessageReceivedEvent>, Logger by JUtiltLogger("MessageBridge-DiscordLinkInterceptor") {
     private val config by configKrate
     private val translation by translationKrate
 
     private fun linkCode(event: MessageReceivedEvent): Int? {
         val contentRaw = event.message.contentRaw
-        if (event.channelType == ChannelType.PRIVATE) return contentRaw.toIntOrNull() ?: INVALID_LINK_CODE
+        if (event.channelType == ChannelType.PRIVATE) return contentRaw.toIntOrNull() ?: CodeUser.INVALID_LINK_CODE
         return contentRaw.toLinkCode()
     }
 
     private suspend fun bridgeMemberOf(event: MessageReceivedEvent): Result<Member?> {
         event.member?.let { member -> return Result.success(member) }
-        val channelId = config.jdaConfig.channelId
+        val channelId = config.jdaConfig.channelId.value
         val guild = event.jda
             .getTextChannelById(channelId)
             ?.guild
             ?: return Result.failure(BridgeChannelNotFoundError(channelId))
-        return runCatching { guild.retrieveMemberById(event.author.idLong).await() }
+        return runCatching { restActionAwaiter.await(guild.retrieveMemberById(event.author.idLong)) }
             .propagateCancellationException()
             .fold(
                 onSuccess = ::success,
@@ -73,10 +74,7 @@ internal class DiscordLinkInterceptor(
             return Interception.Reply(translation.link.unknownError.toMessengerText())
         }
         if (member == null) return Interception.Reply(translation.link.notServerMember.toMessengerText())
-        val account = MessengerAccount.Discord(
-            id = event.author.idLong,
-            name = member.effectiveName
-        )
+        val account = MessengerAccount.Discord(id = event.author.idLong, name = member.effectiveName)
         val response = linkAccountUseCase(code, account)
         if (response == LinkResponse.Linked) {
             grantLinkedDiscordRoleUseCase(account.id)

@@ -35,34 +35,6 @@ internal class JdaSessionConnector(
     private val okHttpClientFlow: Flow<OkHttpClient>,
     private val eventManager: IEventManager
 ) : Logger by JUtiltLogger("MessageBridge-JdaSessionConnector") {
-
-    private fun proxiedWebSocketFactory(proxy: PluginConfiguration.Proxy): WebSocketFactory {
-        return WebSocketFactory()
-            .setVerifyHostname(false)
-            .also { webSocketFactory ->
-                webSocketFactory.proxySettings.setHost(proxy.host)
-                webSocketFactory.proxySettings.setPort(proxy.port)
-                webSocketFactory.proxySettings.setCredentials(proxy.username, proxy.password)
-            }
-    }
-
-    private fun jdaBuilder(
-        okHttpClient: OkHttpClient,
-        config: PluginConfiguration.JdaConfig,
-        intents: List<GatewayIntent>
-    ): JDABuilder {
-        return JDABuilder.createLight(config.token).apply {
-            enableIntents(intents)
-            setEventManager(eventManager)
-            setActivity(Activity.playing(config.activity))
-            setMaxReconnectDelay(MAX_RECONNECT_DELAY.inWholeSeconds.toInt())
-            setHttpClient(okHttpClient)
-            config.proxy?.let { proxy ->
-                setWebsocketFactory(proxiedWebSocketFactory(proxy))
-            }
-        }
-    }
-
     private suspend fun sessionFailure(t: Throwable, shutdownCode: Deferred<CloseCode?>): Throwable {
         val closeCode = withTimeoutOrNull(SHUTDOWN_EVENT_TIMEOUT) { shutdownCode.await() }
         if (closeCode == CloseCode.DISALLOWED_INTENTS) return DisallowedIntentsError(t)
@@ -75,11 +47,21 @@ internal class JdaSessionConnector(
         intents: List<GatewayIntent>
     ): Flow<JDA> {
         return callbackFlow {
-            val jda = jdaBuilder(
-                okHttpClient = okHttpClient,
-                config = config,
-                intents = intents
-            ).build()
+            val builder = JDABuilder.createLight(config.token)
+            builder.enableIntents(intents)
+            builder.setEventManager(eventManager)
+            builder.setActivity(Activity.playing(config.activity))
+            builder.setMaxReconnectDelay(MAX_RECONNECT_DELAY.inWholeSeconds.toInt())
+            builder.setHttpClient(okHttpClient)
+            val proxy = config.proxy
+            if (proxy != null) {
+                val webSocketFactory = WebSocketFactory().setVerifyHostname(false)
+                webSocketFactory.proxySettings.setHost(proxy.host)
+                webSocketFactory.proxySettings.setPort(proxy.port)
+                webSocketFactory.proxySettings.setCredentials(proxy.username, proxy.password)
+                builder.setWebsocketFactory(webSocketFactory)
+            }
+            val jda = builder.build()
             val shutdownCode = CompletableDeferred<CloseCode?>()
             jda.eventManager.flowEvent<ShutdownEvent>()
                 .filter { event -> event.jda === jda }
@@ -103,26 +85,23 @@ internal class JdaSessionConnector(
         }
     }
 
-    private fun jdaSessionWithFallback(okHttpClient: OkHttpClient, config: PluginConfiguration.JdaConfig): Flow<JDA> {
-        return jdaSession(
-            okHttpClient = okHttpClient,
-            config = config,
-            intents = MESSAGE_INTENTS + GatewayIntent.GUILD_MEMBERS
-        ).fallbackOnDisallowedIntents(
-            notifyFallback = { warn { "#connect Server Members Intent is off: member leaves are not tracked" } },
-            fallback = {
-                jdaSession(
-                    okHttpClient = okHttpClient,
-                    config = config,
-                    intents = MESSAGE_INTENTS
-                )
-            }
-        )
-    }
-
     fun connect(config: PluginConfiguration.JdaConfig): Flow<JDA> {
-        return okHttpClientFlow
-            .flatMapLatest { okHttpClient -> jdaSessionWithFallback(okHttpClient, config) }
+        return okHttpClientFlow.flatMapLatest { okHttpClient ->
+            jdaSession(
+                okHttpClient = okHttpClient,
+                config = config,
+                intents = MESSAGE_INTENTS + GatewayIntent.GUILD_MEMBERS
+            ).fallbackOnDisallowedIntents(
+                notifyFallback = { warn { "#connect Server Members Intent is off: member leaves are not tracked" } },
+                fallback = {
+                    jdaSession(
+                        okHttpClient = okHttpClient,
+                        config = config,
+                        intents = MESSAGE_INTENTS
+                    )
+                }
+            )
+        }
     }
 
     private companion object {

@@ -54,7 +54,7 @@ class ExposedLinkedPlayerRepositoryTest {
             val repository = repository()
             repository.link(uuid = steveUuid, minecraftName = "Steve", account = stevie)
 
-            val player = repository.findByDiscordId(STEVE_DISCORD_ID).getOrThrow()
+            val player = repository.loadByDiscordId(STEVE_DISCORD_ID).getOrThrow()
 
             assertEquals(
                 LinkedPlayer(uuid = steveUuid, minecraftName = "Steve", discord = stevie, telegram = null),
@@ -72,8 +72,8 @@ class ExposedLinkedPlayerRepositoryTest {
             repository.link(uuid = steveUuid, minecraftName = "Steve", account = steveTelegram).getOrThrow()
 
             val expected = LinkedPlayer(steveUuid, minecraftName = "Steve", discord = stevie, telegram = steveTelegram)
-            assertEquals(expected, repository.findByUuid(steveUuid).getOrThrow())
-            assertEquals(expected, repository.findByTelegramId(STEVE_TELEGRAM_ID).getOrThrow())
+            assertEquals(expected, repository.loadByUuid(steveUuid).getOrThrow())
+            assertEquals(expected, repository.loadByTelegramId(STEVE_TELEGRAM_ID).getOrThrow())
         }
     }
 
@@ -85,7 +85,7 @@ class ExposedLinkedPlayerRepositoryTest {
 
             repository.link(uuid = steveUuid, minecraftName = "Steven", account = steveTelegram).getOrThrow()
 
-            assertEquals("Steven", repository.findByUuid(steveUuid).getOrThrow()?.minecraftName)
+            assertEquals("Steven", repository.loadByUuid(steveUuid).getOrThrow()?.minecraftName)
         }
     }
 
@@ -100,8 +100,8 @@ class ExposedLinkedPlayerRepositoryTest {
 
             assertEquals(LinkOutcome.AccountTaken, outcome)
             assertTrue(start.elapsedNow() < QUICK_FAILURE, "took ${start.elapsedNow()}")
-            assertEquals(alexUuid, repository.findByDiscordId(STEVE_DISCORD_ID).getOrThrow()?.uuid)
-            assertNull(repository.findByUuid(steveUuid).getOrThrow())
+            assertEquals(alexUuid, repository.loadByDiscordId(STEVE_DISCORD_ID).getOrThrow()?.uuid)
+            assertNull(repository.loadByUuid(steveUuid).getOrThrow())
         }
     }
 
@@ -118,8 +118,8 @@ class ExposedLinkedPlayerRepositoryTest {
 
             assertEquals(LinkOutcome.AccountTaken, outcome)
             assertTrue(start.elapsedNow() < QUICK_FAILURE, "took ${start.elapsedNow()}")
-            assertEquals(alexUuid, repository.findByTelegramId(STEVE_TELEGRAM_ID).getOrThrow()?.uuid)
-            assertNull(repository.findByUuid(steveUuid).getOrThrow())
+            assertEquals(alexUuid, repository.loadByTelegramId(STEVE_TELEGRAM_ID).getOrThrow()?.uuid)
+            assertNull(repository.loadByUuid(steveUuid).getOrThrow())
         }
     }
 
@@ -135,7 +135,7 @@ class ExposedLinkedPlayerRepositoryTest {
                 .getOrThrow()
 
             assertEquals(LinkOutcome.AlreadyLinked, outcome)
-            assertEquals(stevie, repository.findByUuid(steveUuid).getOrThrow()?.discord)
+            assertEquals(stevie, repository.loadByUuid(steveUuid).getOrThrow()?.discord)
         }
     }
 
@@ -155,7 +155,7 @@ class ExposedLinkedPlayerRepositoryTest {
     fun GIVEN_two_players_WHEN_both_link_same_account_at_once_THEN_one_is_linked_and_other_reads_taken(): TestResult {
         return runTest {
             val repository = repository()
-            repository.findByUuid(steveUuid).getOrThrow()
+            repository.loadByUuid(steveUuid).getOrThrow()
 
             val outcomes = withContext(Dispatchers.Default) {
                 listOf(
@@ -166,8 +166,8 @@ class ExposedLinkedPlayerRepositoryTest {
 
             assertEquals(setOf(LinkOutcome.Linked, LinkOutcome.AccountTaken), outcomes.toSet())
             val linkedPlayers = listOfNotNull(
-                repository.findByUuid(steveUuid).getOrThrow(),
-                repository.findByUuid(alexUuid).getOrThrow()
+                repository.loadByUuid(steveUuid).getOrThrow(),
+                repository.loadByUuid(alexUuid).getOrThrow()
             )
             assertEquals(listOf(stevie), linkedPlayers.map(LinkedPlayer::discord))
         }
@@ -178,9 +178,9 @@ class ExposedLinkedPlayerRepositoryTest {
         return runTest {
             val repository = repository()
 
-            assertNull(repository.findByUuid(steveUuid).getOrThrow())
-            assertNull(repository.findByDiscordId(STEVE_DISCORD_ID).getOrThrow())
-            assertNull(repository.findByTelegramId(STEVE_TELEGRAM_ID).getOrThrow())
+            assertNull(repository.loadByUuid(steveUuid).getOrThrow())
+            assertNull(repository.loadByDiscordId(STEVE_DISCORD_ID).getOrThrow())
+            assertNull(repository.loadByTelegramId(STEVE_TELEGRAM_ID).getOrThrow())
         }
     }
 
@@ -194,8 +194,8 @@ class ExposedLinkedPlayerRepositoryTest {
             val deleted = repository.deleteByUuid(steveUuid).getOrThrow()
 
             assertEquals(LinkedPlayer(steveUuid, "Steve", discord = stevie, telegram = steveTelegram), deleted)
-            assertNull(repository.findByDiscordId(STEVE_DISCORD_ID).getOrThrow())
-            assertNull(repository.findByTelegramId(STEVE_TELEGRAM_ID).getOrThrow())
+            assertNull(repository.loadByDiscordId(STEVE_DISCORD_ID).getOrThrow())
+            assertNull(repository.loadByTelegramId(STEVE_TELEGRAM_ID).getOrThrow())
             val relinked = repository.link(uuid = alexUuid, minecraftName = "Alex", account = stevie).getOrThrow()
             assertEquals(LinkOutcome.Linked, relinked)
         }
@@ -213,9 +213,9 @@ class ExposedLinkedPlayerRepositoryTest {
             assertEquals(stevie, unlinked?.discord)
             assertEquals(
                 LinkedPlayer(uuid = steveUuid, minecraftName = "Steve", discord = null, telegram = steveTelegram),
-                repository.findByUuid(steveUuid).getOrThrow()
+                repository.loadByUuid(steveUuid).getOrThrow()
             )
-            assertNull(repository.findByDiscordId(STEVE_DISCORD_ID).getOrThrow())
+            assertNull(repository.loadByDiscordId(STEVE_DISCORD_ID).getOrThrow())
         }
     }
 
@@ -227,7 +227,7 @@ class ExposedLinkedPlayerRepositoryTest {
 
             repository.unlinkDiscord(STEVE_DISCORD_ID).getOrThrow()
 
-            assertNull(repository.findByUuid(steveUuid).getOrThrow())
+            assertNull(repository.loadByUuid(steveUuid).getOrThrow())
         }
     }
 
@@ -249,7 +249,7 @@ class ExposedLinkedPlayerRepositoryTest {
     fun GIVEN_simultaneous_discord_and_telegram_links_WHEN_both_finish_THEN_both_accounts_are_stored(): TestResult {
         return runTest {
             val repository = repository()
-            repository.findByUuid(steveUuid).getOrThrow()
+            repository.loadByUuid(steveUuid).getOrThrow()
 
             val results = withContext(Dispatchers.Default) {
                 listOf(
@@ -261,7 +261,7 @@ class ExposedLinkedPlayerRepositoryTest {
             assertTrue(results.all(Result<LinkOutcome>::isSuccess), "$results")
             assertEquals(
                 LinkedPlayer(uuid = steveUuid, minecraftName = "Steve", discord = stevie, telegram = steveTelegram),
-                repository.findByUuid(steveUuid).getOrThrow()
+                repository.loadByUuid(steveUuid).getOrThrow()
             )
         }
     }
@@ -271,7 +271,7 @@ class ExposedLinkedPlayerRepositoryTest {
         return runTest {
             val repository = ExposedLinkedPlayerRepository(MutableStateFlow(null))
 
-            val result = repository.findByUuid(steveUuid)
+            val result = repository.loadByUuid(steveUuid)
 
             assertIs<LinkedPlayerStorageError>(result.exceptionOrNull())
             assertEquals(0L, currentTime)
