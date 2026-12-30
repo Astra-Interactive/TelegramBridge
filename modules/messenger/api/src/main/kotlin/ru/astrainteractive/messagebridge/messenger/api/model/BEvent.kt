@@ -64,6 +64,18 @@ data object ServerOpenBEvent : BEvent {
 }
 
 @Serializable
+@SerialName("AnnouncementMessageEvent")
+data class AnnouncementBEvent(
+    @SerialName("text")
+    val text: String,
+    @SerialName("recipients")
+    val recipients: Set<MessageFrom>
+) : BEvent {
+    @SerialName("from")
+    override val from: MessageFrom = MessageFrom.MINECRAFT
+}
+
+@Serializable
 @SerialName("TextMessageEvent")
 sealed interface Text : BEvent {
     val author: String

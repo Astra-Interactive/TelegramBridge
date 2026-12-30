@@ -18,6 +18,7 @@ import ru.astrainteractive.messagebridge.core.api.text.model.TextPreview
 import ru.astrainteractive.messagebridge.core.api.util.toMessengerText
 import ru.astrainteractive.messagebridge.messenger.api.api.BEventConsumer
 import ru.astrainteractive.messagebridge.messenger.api.api.BEventReceiver
+import ru.astrainteractive.messagebridge.messenger.api.model.AnnouncementBEvent
 import ru.astrainteractive.messagebridge.messenger.api.model.BEvent
 import ru.astrainteractive.messagebridge.messenger.api.model.MessageFrom
 import ru.astrainteractive.messagebridge.messenger.api.model.MessageRef
@@ -93,6 +94,13 @@ internal class TelegramBEventConsumer(
         when (bEvent) {
             is Text -> relayText(bEvent)
 
+            is AnnouncementBEvent -> {
+                val silentText = bEvent.text.replace(URL_OR_MENTION_REGEX) { match ->
+                    if (match.value.startsWith("http")) match.value else "${match.value}$WORD_JOINER"
+                }
+                messageSender.send(tgConfig.chatID, silentText, topicId = tgConfig.topicID.toIntOrNull())
+            }
+
             is PlayerDeathBEvent -> {
                 announce(translation.player.died(name = bEvent.name, cause = bEvent.cause))
             }
@@ -120,8 +128,13 @@ internal class TelegramBEventConsumer(
     }
 
     override suspend fun consume(bEvent: BEvent) {
+        if (bEvent is AnnouncementBEvent && MessageFrom.TELEGRAM !in bEvent.recipients) return
         if (tgConfig.token.isBlank() || tgConfig.chatID.isBlank()) {
-            verbose { "#consume Telegram is not configured, skipped $bEvent" }
+            if (bEvent is AnnouncementBEvent) {
+                warn { "#consume Telegram is not configured, skipped $bEvent" }
+            } else {
+                verbose { "#consume Telegram is not configured, skipped $bEvent" }
+            }
             return
         }
         send(bEvent)
@@ -136,5 +149,7 @@ internal class TelegramBEventConsumer(
 
     private companion object {
         const val BLOCKQUOTE_ENTITY = "blockquote"
+        const val WORD_JOINER = "\u2060"
+        val URL_OR_MENTION_REGEX = Regex("""https?://[\w.-]+/[\w./~%=&?#:+@-]*|(?<!\w)@(?=\w)""")
     }
 }

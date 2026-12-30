@@ -25,6 +25,7 @@ Chat messages, join/leave/death events, and server start/stop — all forwarded 
   instead. Change the look with `chat.to_minecraft_reply`, `chat.to_telegram_reply`, `chat.to_discord_reply` and
   `chat.reply_quote` in `translations.yml`
 - **Events** — player join (first-time flag), leave, death, server start/stop
+- **Announcements** — `/mbsend` sends a text to Telegram, Discord or both from the console, a player or another plugin
 - **Account linking** — `/link` in-game → code → `/link <code>` in TG or Discord
     - Linking from Discord requires being a member of the Discord server
     - Grants a LuckPerms role and a Discord role on link
@@ -101,10 +102,16 @@ link:
 
 ### In-game
 
-| Command     | Permission       |
-|-------------|------------------|
-| `/mbreload` | `tbridge.reload` |
-| `/link`     | -                |
+| Command                                   | Permission       |
+|-------------------------------------------|------------------|
+| `/mbreload`                               | `tbridge.reload` |
+| `/mbsend <all\|telegram\|discord> <text>` | `tbridge.send`   |
+| `/link`                                   | -                |
+
+`/mbsend` sends an announcement to the configured Discord channel and Telegram chat. It is not shown in game and has no
+sender name. Other plugins can run it from the server console. The text is sent as plain text: `§` colour codes are
+removed, and mentions do not ping anyone in Telegram or Discord. A text over 4096 characters in Telegram or 2000 in
+Discord is not delivered there.
 
 ### Bot
 
