@@ -18,6 +18,8 @@ data class PluginTranslation(
     val commandError: CommandError = CommandError(),
     @SerialName("reload")
     val reload: Reload = Reload(),
+    @SerialName("send")
+    val send: Send = Send(),
     @SerialName("chat")
     val chat: Chat = Chat(),
     @SerialName("dao")
@@ -78,6 +80,30 @@ data class PluginTranslation(
             translation(MinecraftLocales.RU_RU, "&#42f596Перезагрузка успешно завершена")
         }
     )
+
+    @Serializable
+    data class Send(
+        @SerialName("accepted")
+        val accepted: LocalizedText = LocalizedText.build {
+            translation(MinecraftLocales.EN_US, "&#42f596The announcement is handed over for delivery")
+            translation(MinecraftLocales.RU_RU, "&#42f596Объявление передано на отправку")
+        },
+        @SerialName("empty_text")
+        val emptyText: LocalizedText = LocalizedText.build {
+            translation(MinecraftLocales.EN_US, "&#db2c18The announcement text is empty!")
+            translation(MinecraftLocales.RU_RU, "&#db2c18Текст объявления пуст!")
+        },
+        @SerialName("unknown_target")
+        private val unknownTarget: LocalizedText = LocalizedText.build {
+            translation(MinecraftLocales.EN_US, "&#db2c18Unknown target %target%. Use all, telegram or discord")
+            translation(
+                MinecraftLocales.RU_RU,
+                "&#db2c18Неизвестный получатель %target%. Укажите all, telegram или discord"
+            )
+        }
+    ) {
+        fun unknownTarget(target: String): LocalizableComponent = unknownTarget.replace("%target%", target)
+    }
 
     @Serializable
     data class Chat(

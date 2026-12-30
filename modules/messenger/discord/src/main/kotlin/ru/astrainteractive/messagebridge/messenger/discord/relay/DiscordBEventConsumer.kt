@@ -20,6 +20,7 @@ import ru.astrainteractive.messagebridge.core.api.util.toMessengerText
 import ru.astrainteractive.messagebridge.messenger.api.api.BEventConsumer
 import ru.astrainteractive.messagebridge.messenger.api.api.BEventReceiver
 import ru.astrainteractive.messagebridge.messenger.api.discord.api.RestActionAwaiter
+import ru.astrainteractive.messagebridge.messenger.api.model.AnnouncementBEvent
 import ru.astrainteractive.messagebridge.messenger.api.model.BEvent
 import ru.astrainteractive.messagebridge.messenger.api.model.MessageFrom
 import ru.astrainteractive.messagebridge.messenger.api.model.PlayerDeathBEvent
@@ -48,11 +49,16 @@ internal class DiscordBEventConsumer(
 
     override suspend fun consume(bEvent: BEvent) {
         if (bEvent.from == MessageFrom.DISCORD) return
+        if (bEvent is AnnouncementBEvent && MessageFrom.DISCORD !in bEvent.recipients) return
         val channel = withTimeoutOrNull(CONNECTING_TIMEOUT) {
             discordChannel.first { state -> state != DiscordChannel.Connecting }
         }
         val ready = channel?.tryCast<DiscordChannel.Ready>() ?: run {
-            verbose { "#consume Discord is not ready, skipped $bEvent" }
+            if (bEvent is AnnouncementBEvent) {
+                warn { "#consume Discord is not ready, skipped $bEvent" }
+            } else {
+                verbose { "#consume Discord is not ready, skipped $bEvent" }
+            }
             return
         }
         val textChannel = ready.textChannel
@@ -73,6 +79,13 @@ internal class DiscordBEventConsumer(
                 }
 
                 is Text -> textRelay.relay(bEvent, textChannel, ready.webhookClient)
+                is AnnouncementBEvent -> {
+                    val plainText = bEvent.text.replace(URL_OR_MARKDOWN_REGEX) { match ->
+                        if (match.value.startsWith("http")) match.value else "\\${match.value}"
+                    }
+                    restActionAwaiter.await(textChannel.sendMessage(plainText).setAllowedMentions(emptyList()))
+                }
+
                 ServerClosedBEvent -> {
                     val stoppedText = translation.server.discordStopped.toMessengerText()
                     restActionAwaiter.await(textChannel.sendMessage(stoppedText))
@@ -99,5 +112,6 @@ internal class DiscordBEventConsumer(
 
     private companion object {
         val CONNECTING_TIMEOUT = 30.seconds
+        val URL_OR_MARKDOWN_REGEX = Regex("""https?://\S+|[\\*_~`|<\[\]]|^[#>-]""", RegexOption.MULTILINE)
     }
 }

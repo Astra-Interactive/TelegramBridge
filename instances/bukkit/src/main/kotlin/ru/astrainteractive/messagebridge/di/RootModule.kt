@@ -93,7 +93,8 @@ internal class RootModule(
         CommandModule(
             coreModule = coreModule,
             lifecyclePlugin = plugin,
-            commandRegistrarContext = coreModule.commandRegistrarContext
+            commandRegistrarContext = coreModule.commandRegistrarContext,
+            bEventConsumer = bEventChannel
         )
     }
 

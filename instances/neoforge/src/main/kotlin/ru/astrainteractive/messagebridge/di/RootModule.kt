@@ -77,7 +77,8 @@ internal class RootModule(
         CommandModule(
             coreModule = coreModule,
             lifecyclePlugin = forgeLifecycleServer,
-            commandRegistrarContext = coreModule.commandRegistrarContext
+            commandRegistrarContext = coreModule.commandRegistrarContext,
+            bEventConsumer = bEventChannel
         )
     }
 

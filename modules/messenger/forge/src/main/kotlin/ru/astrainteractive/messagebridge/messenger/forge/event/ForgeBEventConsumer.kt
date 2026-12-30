@@ -18,6 +18,7 @@ import ru.astrainteractive.klibs.mikro.core.logging.Logger
 import ru.astrainteractive.messagebridge.core.api.config.model.PluginTranslation
 import ru.astrainteractive.messagebridge.messenger.api.api.BEventConsumer
 import ru.astrainteractive.messagebridge.messenger.api.api.BEventReceiver
+import ru.astrainteractive.messagebridge.messenger.api.model.AnnouncementBEvent
 import ru.astrainteractive.messagebridge.messenger.api.model.BEvent
 import ru.astrainteractive.messagebridge.messenger.api.model.MessageFrom
 import ru.astrainteractive.messagebridge.messenger.api.model.PlayerDeathBEvent
@@ -57,6 +58,7 @@ internal class ForgeBEventConsumer(
                 }
             }
 
+            is AnnouncementBEvent,
             ServerOpenBEvent,
             ServerClosedBEvent,
             is PlayerLeaveBEvent,
