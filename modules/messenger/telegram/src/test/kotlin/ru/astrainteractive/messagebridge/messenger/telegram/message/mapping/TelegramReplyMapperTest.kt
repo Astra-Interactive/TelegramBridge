@@ -150,7 +150,7 @@ class TelegramReplyMapperTest {
             val reply = mapper.toReply(replyTo(replied))
 
             assertEquals(
-                Text.Reply(author = "[server]", authorId = null, text = "[MC] Steve:\nhello", target = REPLIED_REF),
+                Text.Reply(author = "[сервер]", authorId = null, text = "[MC] Steve:\nhello", target = REPLIED_REF),
                 reply
             )
         }
