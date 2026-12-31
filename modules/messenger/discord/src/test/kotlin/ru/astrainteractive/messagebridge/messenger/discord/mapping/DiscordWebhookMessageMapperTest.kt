@@ -131,7 +131,7 @@ class DiscordWebhookMessageMapperTest {
 
         val message = mapper().toWebhookMessage(reply, member = null, replyJumpUrl = null)
 
-        assertEquals("-# ↪ Alex: [media]\nhi", message.content)
+        assertEquals("-# ↪ Alex: [медиа]\nhi", message.content)
     }
 
     @Test

@@ -378,8 +378,8 @@ class DiscordBEventConsumerTest {
         const val ALEX_ID = 43L
         const val DISCORD_MESSAGE_ID = 55L
         const val CHANNEL_JUMP_URL = "https://discord.com/channels/1/2"
-        const val SERVER_OPEN_MESSAGE = "✅ **The server has started**"
-        const val SERVER_CLOSED_MESSAGE = "🛑 **The server has stopped**"
+        const val SERVER_OPEN_MESSAGE = "✅ **Сервер запущен**"
+        const val SERVER_CLOSED_MESSAGE = "🛑 **Сервер остановлен**"
         val CONNECTING_TIMEOUT = 30.seconds
         val SHUTDOWN_TIMEOUT = 5.seconds
     }

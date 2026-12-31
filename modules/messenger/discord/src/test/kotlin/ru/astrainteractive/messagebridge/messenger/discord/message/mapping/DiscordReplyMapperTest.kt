@@ -195,7 +195,7 @@ class DiscordReplyMapperTest {
 
             val reply = mapper.toReply(replyTo(replied))
 
-            assertEquals(Text.Reply(author = "[server]", authorId = null, text = "Steve joined", target = null), reply)
+            assertEquals(Text.Reply(author = "[сервер]", authorId = null, text = "Steve joined", target = null), reply)
         }
     }
 
@@ -212,7 +212,7 @@ class DiscordReplyMapperTest {
             val reply = mapper.toReply(replyTo(replied))
 
             assertEquals(
-                Text.Reply(author = "[server]", authorId = null, text = "The server has started", target = null),
+                Text.Reply(author = "[сервер]", authorId = null, text = "The server has started", target = null),
                 reply
             )
         }

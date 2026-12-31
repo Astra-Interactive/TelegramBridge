@@ -37,33 +37,33 @@ data class PluginTranslation(
     data class CommandError(
         @SerialName("no_permission")
         val noPermission: LocalizedText = LocalizedText.build {
-            translation(MinecraftLocales.EN_US, "&#db2c18You don't have permission!")
             translation(MinecraftLocales.RU_RU, "&#db2c18У вас нет прав!")
+            translation(MinecraftLocales.EN_US, "&#db2c18You don't have permission!")
         },
         @SerialName("wrong_usage")
         val wrongUsage: LocalizedText = LocalizedText.build {
+            translation(MinecraftLocales.RU_RU, "&#db2c18Команда введена неверно!")
             translation(MinecraftLocales.EN_US, "&#db2c18Wrong usage!")
-            translation(MinecraftLocales.RU_RU, "&#db2c18Неверное использование!")
         },
         @SerialName("only_player_command")
         val onlyPlayerCommand: LocalizedText = LocalizedText.build {
-            translation(MinecraftLocales.EN_US, "&#db2c18This command is for players only!")
             translation(MinecraftLocales.RU_RU, "&#db2c18Эта команда только для игроков!")
+            translation(MinecraftLocales.EN_US, "&#db2c18This command is for players only!")
         },
         @SerialName("player_not_found")
         val playerNotFound: LocalizedText = LocalizedText.build {
-            translation(MinecraftLocales.EN_US, "&#db2c18Player not found!")
             translation(MinecraftLocales.RU_RU, "&#db2c18Игрок не найден!")
+            translation(MinecraftLocales.EN_US, "&#db2c18Player not found!")
         },
         @SerialName("invalid_argument")
         val invalidArgument: LocalizedText = LocalizedText.build {
-            translation(MinecraftLocales.EN_US, "&#db2c18Invalid argument value!")
             translation(MinecraftLocales.RU_RU, "&#db2c18Неверное значение аргумента!")
+            translation(MinecraftLocales.EN_US, "&#db2c18Invalid argument value!")
         },
         @SerialName("unknown_error")
         val unknownError: LocalizedText = LocalizedText.build {
+            translation(MinecraftLocales.RU_RU, "&#db2c18Команда не сработала: неизвестная ошибка")
             translation(MinecraftLocales.EN_US, "&#db2c18The command failed with an unknown error")
-            translation(MinecraftLocales.RU_RU, "&#db2c18Команда завершилась с неизвестной ошибкой")
         }
     )
 
@@ -71,13 +71,13 @@ data class PluginTranslation(
     data class Reload(
         @SerialName("started")
         val started: LocalizedText = LocalizedText.build {
+            translation(MinecraftLocales.RU_RU, "&#dbbb18Перезагружаю плагин")
             translation(MinecraftLocales.EN_US, "&#dbbb18Reloading the plugin")
-            translation(MinecraftLocales.RU_RU, "&#dbbb18Перезагрузка плагина")
         },
         @SerialName("completed")
         val completed: LocalizedText = LocalizedText.build {
+            translation(MinecraftLocales.RU_RU, "&#42f596Плагин перезагружен")
             translation(MinecraftLocales.EN_US, "&#42f596Reload complete")
-            translation(MinecraftLocales.RU_RU, "&#42f596Перезагрузка успешно завершена")
         }
     )
 
@@ -85,21 +85,21 @@ data class PluginTranslation(
     data class Send(
         @SerialName("accepted")
         val accepted: LocalizedText = LocalizedText.build {
-            translation(MinecraftLocales.EN_US, "&#42f596The announcement is handed over for delivery")
             translation(MinecraftLocales.RU_RU, "&#42f596Объявление передано на отправку")
+            translation(MinecraftLocales.EN_US, "&#42f596Sending the announcement")
         },
         @SerialName("empty_text")
         val emptyText: LocalizedText = LocalizedText.build {
-            translation(MinecraftLocales.EN_US, "&#db2c18The announcement text is empty!")
             translation(MinecraftLocales.RU_RU, "&#db2c18Текст объявления пуст!")
+            translation(MinecraftLocales.EN_US, "&#db2c18The announcement text is empty!")
         },
         @SerialName("unknown_target")
         private val unknownTarget: LocalizedText = LocalizedText.build {
-            translation(MinecraftLocales.EN_US, "&#db2c18Unknown target %target%. Use all, telegram or discord")
             translation(
                 MinecraftLocales.RU_RU,
                 "&#db2c18Неизвестный получатель %target%. Укажите all, telegram или discord"
             )
+            translation(MinecraftLocales.EN_US, "&#db2c18Unknown target %target%. Use all, telegram or discord")
         }
     ) {
         fun unknownTarget(target: String): LocalizableComponent = unknownTarget.replace("%target%", target)
@@ -112,22 +112,22 @@ data class PluginTranslation(
         @SerialName("to_minecraft_reply")
         private val toMinecraftReply: LocalizedText = LocalizedText.build {
             translation(
-                MinecraftLocales.EN_US,
-                "[%from%] &#27A1E0%dao% " +
-                    "<hover:show_text:'&#8A8A8AReply to &#27A1E0%reply_player%&#8A8A8A:<newline>" +
-                    "&#FFFFFF%reply_message%'>&#8A8A8A↪ %reply_player%</hover>&#27A1E0: &#FFFFFF%message%"
-            )
-            translation(
                 MinecraftLocales.RU_RU,
                 "[%from%] &#27A1E0%dao% " +
                     "<hover:show_text:'&#8A8A8AОтвет на сообщение &#27A1E0%reply_player%&#8A8A8A:<newline>" +
                     "&#FFFFFF%reply_message%'>&#8A8A8A↪ %reply_player%</hover>&#27A1E0: &#FFFFFF%message%"
             )
+            translation(
+                MinecraftLocales.EN_US,
+                "[%from%] &#27A1E0%dao% " +
+                    "<hover:show_text:'&#8A8A8AReply to &#27A1E0%reply_player%&#8A8A8A:<newline>" +
+                    "&#FFFFFF%reply_message%'>&#8A8A8A↪ %reply_player%</hover>&#27A1E0: &#FFFFFF%message%"
+            )
         },
         @SerialName("reply_media")
         private val replyMedia: LocalizedText = LocalizedText.build {
-            translation(MinecraftLocales.EN_US, "[media]")
             translation(MinecraftLocales.RU_RU, "[медиа]")
+            translation(MinecraftLocales.EN_US, "[media]")
         },
         @SerialName("to_telegram")
         private val toTelegram: LocalizedText = LocalizedText.shared("[%from%] %dao%:\n%message%"),
@@ -137,8 +137,8 @@ data class PluginTranslation(
         private val replyQuote: LocalizedText = LocalizedText.shared("%reply_player%: %reply_message%"),
         @SerialName("reply_server")
         val replyServer: LocalizedText = LocalizedText.build {
-            translation(MinecraftLocales.EN_US, "[server]")
             translation(MinecraftLocales.RU_RU, "[сервер]")
+            translation(MinecraftLocales.EN_US, "[server]")
         },
         @SerialName("to_discord_username")
         private val toDiscordUsername: LocalizedText = LocalizedText.shared("[%from%] %dao%"),
@@ -147,18 +147,18 @@ data class PluginTranslation(
         @SerialName("illegal_display_name")
         val illegalDisplayName: LocalizedText = LocalizedText.build {
             translation(
-                MinecraftLocales.EN_US,
-                "Your name contains characters that are not allowed. Set a @username in your Telegram profile settings."
-            )
-            translation(
                 MinecraftLocales.RU_RU,
                 "Ваше имя содержит недопустимые символы. Установите @username в настройках профиля Telegram."
+            )
+            translation(
+                MinecraftLocales.EN_US,
+                "Your name contains characters that are not allowed. Set a @username in your Telegram profile settings."
             )
         },
         @SerialName("anonymous_author")
         val anonymousAuthor: LocalizedText = LocalizedText.build {
-            translation(MinecraftLocales.EN_US, "Anonymous")
             translation(MinecraftLocales.RU_RU, "Анонимус")
+            translation(MinecraftLocales.EN_US, "Anonymous")
         }
     ) {
         fun toMinecraft(
@@ -257,48 +257,48 @@ data class PluginTranslation(
     data class Player(
         @SerialName("joined")
         private val joined: LocalizedText = LocalizedText.build {
-            translation(MinecraftLocales.EN_US, "Player %dao% joined")
             translation(MinecraftLocales.RU_RU, "Игрок %dao% присоединился")
+            translation(MinecraftLocales.EN_US, "Player %dao% joined")
         },
         @SerialName("joined_first_time")
         private val joinedFirstTime: LocalizedText = LocalizedText.build {
-            translation(MinecraftLocales.EN_US, "🥳 Player %dao% joined for the first time!")
             translation(MinecraftLocales.RU_RU, "🥳 Игрок %dao% присоединился впервые!")
+            translation(MinecraftLocales.EN_US, "🥳 Player %dao% joined for the first time!")
         },
         @SerialName("left")
         private val left: LocalizedText = LocalizedText.build {
-            translation(MinecraftLocales.EN_US, "Player %dao% left")
             translation(MinecraftLocales.RU_RU, "Игрок %dao% покинул нас")
+            translation(MinecraftLocales.EN_US, "Player %dao% left")
         },
         @SerialName("died")
         private val died: LocalizedText = LocalizedText.build {
-            translation(MinecraftLocales.EN_US, "Player %dao% died: %cause%")
             translation(MinecraftLocales.RU_RU, "Игрок %dao% сдох от %cause%")
+            translation(MinecraftLocales.EN_US, "Player %dao% died: %cause%")
         },
         @SerialName("unknown_death_cause")
         private val unknownDeathCause: LocalizedText = LocalizedText.build {
-            translation(MinecraftLocales.EN_US, "unknown cause")
             translation(MinecraftLocales.RU_RU, "Просто так")
+            translation(MinecraftLocales.EN_US, "unknown cause")
         },
         @SerialName("discord_joined")
         private val discordJoined: LocalizedText = LocalizedText.build {
-            translation(MinecraftLocales.EN_US, "%dao% joined")
             translation(MinecraftLocales.RU_RU, "%dao% присоединился")
+            translation(MinecraftLocales.EN_US, "%dao% joined")
         },
         @SerialName("discord_joined_first_time")
         private val discordJoinedFirstTime: LocalizedText = LocalizedText.build {
-            translation(MinecraftLocales.EN_US, "%dao% joined for the first time!")
             translation(MinecraftLocales.RU_RU, "%dao% присоединился впервые!")
+            translation(MinecraftLocales.EN_US, "%dao% joined for the first time!")
         },
         @SerialName("discord_left")
         private val discordLeft: LocalizedText = LocalizedText.build {
-            translation(MinecraftLocales.EN_US, "%dao% left")
             translation(MinecraftLocales.RU_RU, "%dao% покинул нас")
+            translation(MinecraftLocales.EN_US, "%dao% left")
         },
         @SerialName("discord_died_of_unknown_cause")
         private val discordDiedOfUnknownCause: LocalizedText = LocalizedText.build {
-            translation(MinecraftLocales.EN_US, "%dao% died =))")
             translation(MinecraftLocales.RU_RU, "%dao% сдох =))")
+            translation(MinecraftLocales.EN_US, "%dao% died =))")
         }
     ) {
         fun joined(name: String): LocalizableComponent = joined.replace("%dao%", name)
@@ -331,28 +331,28 @@ data class PluginTranslation(
     data class Server(
         @SerialName("started")
         val started: LocalizedText = LocalizedText.build {
+            translation(MinecraftLocales.RU_RU, "✅ Сервер запущен")
             translation(MinecraftLocales.EN_US, "✅ The server has started")
-            translation(MinecraftLocales.RU_RU, "✅ Сервер успешно запущен")
         },
         @SerialName("stopped")
         val stopped: LocalizedText = LocalizedText.build {
-            translation(MinecraftLocales.EN_US, "🛑 The server has stopped")
             translation(MinecraftLocales.RU_RU, "🛑 Сервер остановлен")
+            translation(MinecraftLocales.EN_US, "🛑 The server has stopped")
         },
         @SerialName("discord_started")
         val discordStarted: LocalizedText = LocalizedText.build {
+            translation(MinecraftLocales.RU_RU, "✅ **Сервер запущен**")
             translation(MinecraftLocales.EN_US, "✅ **The server has started**")
-            translation(MinecraftLocales.RU_RU, "✅ **Сервер успешно запущен**")
         },
         @SerialName("discord_stopped")
         val discordStopped: LocalizedText = LocalizedText.build {
-            translation(MinecraftLocales.EN_US, "🛑 **The server has stopped**")
             translation(MinecraftLocales.RU_RU, "🛑 **Сервер остановлен**")
+            translation(MinecraftLocales.EN_US, "🛑 **The server has stopped**")
         },
         @SerialName("discord_topic_starting")
         val discordTopicStarting: LocalizedText = LocalizedText.build {
+            translation(MinecraftLocales.RU_RU, "Сервер только что запустился...")
             translation(MinecraftLocales.EN_US, "The server has just started...")
-            translation(MinecraftLocales.RU_RU, "Сервер только запустился...")
         }
     )
 
@@ -360,13 +360,13 @@ data class PluginTranslation(
     data class OnlinePlayers(
         @SerialName("message")
         private val message: LocalizedText = LocalizedText.build {
-            translation(MinecraftLocales.EN_US, "%count% players online now\n%players%")
-            translation(MinecraftLocales.RU_RU, "Сейчас онлайн %count% игроков\n%players%")
+            translation(MinecraftLocales.RU_RU, "Игроков онлайн: %count%\n%players%")
+            translation(MinecraftLocales.EN_US, "Players online: %count%\n%players%")
         },
         @SerialName("discord_topic")
         private val discordTopic: LocalizedText = LocalizedText.build {
-            translation(MinecraftLocales.EN_US, "Players online: %count%")
             translation(MinecraftLocales.RU_RU, "Игроков в сети: %count%")
+            translation(MinecraftLocales.EN_US, "Players online: %count%")
         }
     ) {
         fun message(count: Int, players: String): LocalizableComponent = message.replaceAll(
@@ -381,49 +381,49 @@ data class PluginTranslation(
     data class Link(
         @SerialName("code_created")
         private val codeCreated: LocalizedText = LocalizedText.build {
-            translation(MinecraftLocales.EN_US, "&#42f596Your code: %code%. Use /link <code> in Telegram or Discord.")
             translation(MinecraftLocales.RU_RU, "&#42f596Ваш код: %code%. Используйте /link <code> в TG или Discord.")
+            translation(MinecraftLocales.EN_US, "&#42f596Your code: %code%. Use /link <code> in Telegram or Discord.")
         },
         @SerialName("already_linked")
         val alreadyLinked: LocalizedText = LocalizedText.build {
-            translation(MinecraftLocales.EN_US, "You have already linked an account this way")
             translation(MinecraftLocales.RU_RU, "Вы уже привязали аккаунт этим способом")
+            translation(MinecraftLocales.EN_US, "You have already linked an account this way")
         },
         @SerialName("account_linked_to_another_player")
         val accountTaken: LocalizedText = LocalizedText.build {
-            translation(MinecraftLocales.EN_US, "This account is already linked to another dao")
             translation(MinecraftLocales.RU_RU, "Этот аккаунт уже привязан к другому игроку")
+            translation(MinecraftLocales.EN_US, "This account is already linked to another player")
         },
         @SerialName("no_code_found")
         val noCodeFound: LocalizedText = LocalizedText.build {
-            translation(MinecraftLocales.EN_US, "Code not found. Use /link in the game to create one")
             translation(MinecraftLocales.RU_RU, "Код не найден. Используйте /link в игре для создания кода")
+            translation(MinecraftLocales.EN_US, "Code not found. Use /link in the game to create one")
         },
         @SerialName("no_username")
         val noUsername: LocalizedText = LocalizedText.build {
             translation(
-                MinecraftLocales.EN_US,
-                "You have no Telegram username. Set a @username in your profile settings and try again."
-            )
-            translation(
                 MinecraftLocales.RU_RU,
                 "У вас не задан username в Telegram. Установите @username в настройках профиля и попробуйте снова."
+            )
+            translation(
+                MinecraftLocales.EN_US,
+                "You have no Telegram username. Set a @username in your profile settings and try again."
             )
         },
         @SerialName("not_server_member")
         val notServerMember: LocalizedText = LocalizedText.build {
-            translation(MinecraftLocales.EN_US, "Linking is not possible without being a member of the Discord server")
             translation(MinecraftLocales.RU_RU, "Привязка невозможна, если вы не состоите на Discord-сервере")
+            translation(MinecraftLocales.EN_US, "You can't link your account until you join the Discord server")
         },
         @SerialName("unknown_error")
         val unknownError: LocalizedText = LocalizedText.build {
-            translation(MinecraftLocales.EN_US, "An unknown error occurred")
-            translation(MinecraftLocales.RU_RU, "Произошла неизвестная ошибка")
+            translation(MinecraftLocales.RU_RU, "Неизвестная ошибка")
+            translation(MinecraftLocales.EN_US, "Unknown error")
         },
         @SerialName("success")
         val success: LocalizedText = LocalizedText.build {
+            translation(MinecraftLocales.RU_RU, "Аккаунт привязан")
             translation(MinecraftLocales.EN_US, "Your account is linked")
-            translation(MinecraftLocales.RU_RU, "Привязка прошла успешно")
         },
         @SerialName("user_info")
         private val userInfo: LocalizedText = LocalizedText.shared(
@@ -447,23 +447,23 @@ data class PluginTranslation(
     data class Unlink(
         @SerialName("success")
         val success: LocalizedText = LocalizedText.build {
+            translation(MinecraftLocales.RU_RU, "&#42f596Аккаунт отвязан")
             translation(MinecraftLocales.EN_US, "&#42f596Your account is unlinked")
-            translation(MinecraftLocales.RU_RU, "&#42f596Привязка успешно удалена")
         },
         @SerialName("not_linked")
         val notLinked: LocalizedText = LocalizedText.build {
-            translation(MinecraftLocales.EN_US, "Your account is not linked")
             translation(MinecraftLocales.RU_RU, "Ваш аккаунт не привязан")
+            translation(MinecraftLocales.EN_US, "Your account is not linked")
         },
         @SerialName("player_not_linked")
         val playerNotLinked: LocalizedText = LocalizedText.build {
-            translation(MinecraftLocales.EN_US, "The dao's account is not linked")
             translation(MinecraftLocales.RU_RU, "Аккаунт игрока не привязан")
+            translation(MinecraftLocales.EN_US, "The player's account is not linked")
         },
         @SerialName("player_success")
         val playerSuccess: LocalizedText = LocalizedText.build {
-            translation(MinecraftLocales.EN_US, "&#42f596The dao's account is unlinked")
-            translation(MinecraftLocales.RU_RU, "&#42f596Привязка игрока успешно удалена")
+            translation(MinecraftLocales.RU_RU, "&#42f596Аккаунт игрока отвязан")
+            translation(MinecraftLocales.EN_US, "&#42f596The player's account is unlinked")
         }
     )
 }
