@@ -28,9 +28,10 @@ internal class DiscordWebhookConnector(
             jda.awaitReady()
             val channel = jda.getTextChannelById(channelId) ?: error("Could not find channel $channelId")
             val webhook = restActionAwaiter.await(channel.retrieveWebhooks())
+                .filter { existingWebhook -> existingWebhook.token != null }
                 .firstOrNull { existingWebhook -> existingWebhook.name == "BRIDGE_HOOK_$channelId" }
                 ?: restActionAwaiter.await(channel.createWebhook("BRIDGE_HOOK_$channelId"))
-            verbose { "#connect channel: $channelId, url: ${webhook.url}" }
+            verbose { "#connect channel: $channelId, webhook: ${webhook.id}" }
             val client = WebhookClientBuilder(webhook.url)
                 .setHttpClient(jda.httpClient)
                 .setThreadFactory(daemonThreadFactory())
