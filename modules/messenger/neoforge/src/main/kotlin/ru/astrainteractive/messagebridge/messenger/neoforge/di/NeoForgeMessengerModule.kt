@@ -17,6 +17,7 @@ class NeoForgeMessengerModule(
     private val minecraftMessageController = NeoForgeBEventConsumer(
         translationKrate = coreModule.translationKrate,
         dispatchers = coreModule.dispatchers,
+        platformServer = coreModule.platformServer,
         bEventReceiver = bEventChannel,
     )
 

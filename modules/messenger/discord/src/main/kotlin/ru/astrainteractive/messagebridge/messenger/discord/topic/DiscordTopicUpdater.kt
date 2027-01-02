@@ -3,13 +3,13 @@
 package ru.astrainteractive.messagebridge.messenger.discord.topic
 
 import net.dv8tion.jda.api.entities.channel.concrete.TextChannel
+import ru.astrainteractive.astralibs.localization.component.toPlainText
 import ru.astrainteractive.astralibs.server.bridge.PlatformServer
 import ru.astrainteractive.klibs.kstorage.api.CachedKrate
 import ru.astrainteractive.klibs.kstorage.api.getValue
 import ru.astrainteractive.klibs.mikro.core.logging.JUtiltLogger
 import ru.astrainteractive.klibs.mikro.core.logging.Logger
 import ru.astrainteractive.messagebridge.core.api.config.model.PluginTranslation
-import ru.astrainteractive.messagebridge.core.api.util.toMessengerText
 import java.util.concurrent.TimeUnit
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.minutes
@@ -37,11 +37,11 @@ internal class DiscordTopicUpdater(
         if (current.minus(lastOnlineChanged) < THROTTLE) return
         lastOnlineChanged = current
         val onlineCount = platformServer.getOnlinePlayers().size
-        setTopic(channel, translation.onlinePlayers.discordTopic(onlineCount).toMessengerText())
+        setTopic(channel, translation.onlinePlayers.discordTopic(onlineCount).toPlainText())
     }
 
     fun setStarting(channel: TextChannel) {
-        setTopic(channel, translation.server.discordTopicStarting.toMessengerText())
+        setTopic(channel, translation.server.discordTopicStarting.toPlainText())
     }
 
     private companion object {

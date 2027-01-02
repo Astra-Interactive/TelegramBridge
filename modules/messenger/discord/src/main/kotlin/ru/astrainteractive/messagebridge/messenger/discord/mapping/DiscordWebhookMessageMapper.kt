@@ -5,12 +5,12 @@ package ru.astrainteractive.messagebridge.messenger.discord.mapping
 import club.minnced.discord.webhook.send.WebhookMessage
 import club.minnced.discord.webhook.send.WebhookMessageBuilder
 import net.dv8tion.jda.api.entities.Member
+import ru.astrainteractive.astralibs.localization.component.toPlainText
 import ru.astrainteractive.klibs.kstorage.api.CachedKrate
 import ru.astrainteractive.klibs.kstorage.api.getValue
 import ru.astrainteractive.messagebridge.core.api.config.model.PluginConfiguration
 import ru.astrainteractive.messagebridge.core.api.config.model.PluginTranslation
 import ru.astrainteractive.messagebridge.core.api.text.model.TextPreview
-import ru.astrainteractive.messagebridge.core.api.util.toMessengerText
 import ru.astrainteractive.messagebridge.messenger.api.model.Text
 
 internal class DiscordWebhookMessageMapper(
@@ -36,17 +36,17 @@ internal class DiscordWebhookMessageMapper(
         val replyMessage = TextPreview.of(reply.text.toSingleLine(), config.jdaConfig.replyPreviewLength)
             .value
             .escapeMarkdown()
-        val quote = translation.chat.replyQuote(shownReplyPlayerName, replyMessage).toMessengerText()
+        val quote = translation.chat.replyQuote(shownReplyPlayerName, replyMessage).toPlainText()
         return translation.chat
             .toDiscordReply(message = event.text, quote = quote)
-            .toMessengerText()
+            .toPlainText()
             .replace("@", "")
     }
 
     fun toWebhookMessage(event: Text, member: Member?, replyJumpUrl: String?): WebhookMessage {
         val username = translation.chat
             .toDiscordUsername(playerName = member?.effectiveName ?: event.author, from = event.from.short)
-            .toMessengerText()
+            .toPlainText()
         val avatarUrl = when (event) {
             is Text.Discord -> error("Can't send discord to discord")
             is Text.Minecraft -> member?.effectiveAvatarUrl ?: "$MC_HEADS_AVATAR_URL${event.uuid}"

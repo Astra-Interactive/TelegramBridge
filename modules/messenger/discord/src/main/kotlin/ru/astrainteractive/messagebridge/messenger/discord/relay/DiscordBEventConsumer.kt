@@ -8,6 +8,7 @@ import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.withTimeoutOrNull
 import ru.astrainteractive.astralibs.coroutines.withTimings
+import ru.astrainteractive.astralibs.localization.component.toPlainText
 import ru.astrainteractive.klibs.kstorage.api.CachedKrate
 import ru.astrainteractive.klibs.kstorage.api.getValue
 import ru.astrainteractive.klibs.mikro.core.coroutines.CoroutineFeature
@@ -16,7 +17,6 @@ import ru.astrainteractive.klibs.mikro.core.logging.JUtiltLogger
 import ru.astrainteractive.klibs.mikro.core.logging.Logger
 import ru.astrainteractive.klibs.mikro.core.util.tryCast
 import ru.astrainteractive.messagebridge.core.api.config.model.PluginTranslation
-import ru.astrainteractive.messagebridge.core.api.util.toMessengerText
 import ru.astrainteractive.messagebridge.messenger.api.api.BEventConsumer
 import ru.astrainteractive.messagebridge.messenger.api.api.BEventReceiver
 import ru.astrainteractive.messagebridge.messenger.api.discord.api.RestActionAwaiter
@@ -87,13 +87,13 @@ internal class DiscordBEventConsumer(
                 }
 
                 ServerClosedBEvent -> {
-                    val stoppedText = translation.server.discordStopped.toMessengerText()
+                    val stoppedText = translation.server.discordStopped.toPlainText()
                     restActionAwaiter.await(textChannel.sendMessage(stoppedText))
                 }
 
                 ServerOpenBEvent -> {
                     topicUpdater.setStarting(textChannel)
-                    val startedText = translation.server.discordStarted.toMessengerText()
+                    val startedText = translation.server.discordStarted.toPlainText()
                     restActionAwaiter.await(textChannel.sendMessage(startedText))
                 }
             }

@@ -7,6 +7,7 @@ import kotlinx.coroutines.flow.onEach
 import org.telegram.telegrambots.meta.api.objects.MessageEntity
 import ru.astrainteractive.astralibs.coroutines.withTimings
 import ru.astrainteractive.astralibs.localization.component.LocalizableComponent
+import ru.astrainteractive.astralibs.localization.component.toPlainText
 import ru.astrainteractive.klibs.kstorage.api.CachedKrate
 import ru.astrainteractive.klibs.kstorage.api.getValue
 import ru.astrainteractive.klibs.mikro.core.coroutines.CoroutineFeature
@@ -15,7 +16,6 @@ import ru.astrainteractive.klibs.mikro.core.logging.Logger
 import ru.astrainteractive.messagebridge.core.api.config.model.PluginConfiguration
 import ru.astrainteractive.messagebridge.core.api.config.model.PluginTranslation
 import ru.astrainteractive.messagebridge.core.api.text.model.TextPreview
-import ru.astrainteractive.messagebridge.core.api.util.toMessengerText
 import ru.astrainteractive.messagebridge.messenger.api.api.BEventConsumer
 import ru.astrainteractive.messagebridge.messenger.api.api.BEventReceiver
 import ru.astrainteractive.messagebridge.messenger.api.model.AnnouncementBEvent
@@ -66,12 +66,12 @@ internal class TelegramBEventConsumer(
         val sentMessage = if (reply == null || replyTarget != null) {
             val text = translation.chat
                 .toTelegram(playerName = bEvent.author, message = bEvent.text, from = bEvent.from.short)
-                .toMessengerText()
+                .toPlainText()
             messageSender.send(tgConfig.chatID, text, replyToMessageId = replyTarget, topicId = topicId)
         } else {
             val quote = translation.chat
                 .replyQuote(reply.author, TextPreview.of(reply.text, tgConfig.replyPreviewLength).value)
-                .toMessengerText()
+                .toPlainText()
             val text = translation.chat
                 .toTelegramReply(
                     playerName = bEvent.author,
@@ -79,14 +79,14 @@ internal class TelegramBEventConsumer(
                     from = bEvent.from.short,
                     quote = quote
                 )
-                .toMessengerText()
+                .toPlainText()
             messageSender.send(tgConfig.chatID, text, topicId = topicId, entities = quoteEntities(text, quote))
         } ?: return
         relayedMessageCache.remember(sentMessage.chatId, sentMessage.messageId, bEvent)
     }
 
     private suspend fun announce(text: LocalizableComponent) {
-        messageSender.send(tgConfig.chatID, text.toMessengerText(), topicId = tgConfig.topicID.toIntOrNull())
+        messageSender.send(tgConfig.chatID, text.toPlainText(), topicId = tgConfig.topicID.toIntOrNull())
     }
 
     private suspend fun send(bEvent: BEvent) {
