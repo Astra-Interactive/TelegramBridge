@@ -7,6 +7,7 @@ import net.dv8tion.jda.api.entities.channel.ChannelType
 import net.dv8tion.jda.api.events.message.MessageReceivedEvent
 import net.dv8tion.jda.api.exceptions.ErrorResponseException
 import net.dv8tion.jda.api.requests.ErrorResponse
+import ru.astrainteractive.astralibs.localization.component.toPlainText
 import ru.astrainteractive.klibs.kstorage.api.CachedKrate
 import ru.astrainteractive.klibs.kstorage.api.getValue
 import ru.astrainteractive.klibs.mikro.core.coroutines.propagateCancellationException
@@ -15,7 +16,6 @@ import ru.astrainteractive.klibs.mikro.core.logging.Logger
 import ru.astrainteractive.klibs.mikro.core.util.tryCast
 import ru.astrainteractive.messagebridge.core.api.config.model.PluginConfiguration
 import ru.astrainteractive.messagebridge.core.api.config.model.PluginTranslation
-import ru.astrainteractive.messagebridge.core.api.util.toMessengerText
 import ru.astrainteractive.messagebridge.link.code.model.CodeUser
 import ru.astrainteractive.messagebridge.link.model.BridgeChannelNotFoundError
 import ru.astrainteractive.messagebridge.link.model.LinkResponse
@@ -71,14 +71,14 @@ internal class DiscordLinkInterceptor(
         val code = linkCode(event) ?: return Interception.Pass
         val member = bridgeMemberOf(event).getOrElse { t ->
             error { "#intercept could not check that ${event.author.idLong} is on the server: ${t.message}" }
-            return Interception.Reply(translation.link.unknownError.toMessengerText())
+            return Interception.Reply(translation.link.unknownError.toPlainText())
         }
-        if (member == null) return Interception.Reply(translation.link.notServerMember.toMessengerText())
+        if (member == null) return Interception.Reply(translation.link.notServerMember.toPlainText())
         val account = MessengerAccount.Discord(id = event.author.idLong, name = member.effectiveName)
         val response = linkAccountUseCase(code, account)
         if (response == LinkResponse.Linked) {
             grantLinkedDiscordRoleUseCase(account.id)
         }
-        return Interception.Reply(response.asMessage(translation.link).toMessengerText())
+        return Interception.Reply(response.asMessage(translation.link).toPlainText())
     }
 }

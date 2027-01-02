@@ -3,11 +3,9 @@ package ru.astrainteractive.messagebridge.messenger.forge.event
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.withContext
-import net.minecraft.server.level.ServerPlayer
 import ru.astrainteractive.astralibs.coroutines.withTimings
-import ru.astrainteractive.astralibs.server.sendMessage
-import ru.astrainteractive.astralibs.server.util.MinecraftUtil
-import ru.astrainteractive.astralibs.server.util.asKAudience
+import ru.astrainteractive.astralibs.server.bridge.PlatformServer
+import ru.astrainteractive.astralibs.server.bridge.broadcast
 import ru.astrainteractive.klibs.kstorage.api.CachedKrate
 import ru.astrainteractive.klibs.kstorage.api.getValue
 import ru.astrainteractive.klibs.mikro.core.coroutines.CoroutineFeature
@@ -31,6 +29,7 @@ import ru.astrainteractive.messagebridge.messenger.api.model.Text
 internal class ForgeBEventConsumer(
     translationKrate: CachedKrate<PluginTranslation>,
     private val dispatchers: KotlinDispatchers,
+    private val platformServer: PlatformServer,
     private val bEventReceiver: BEventReceiver,
 ) : BEventConsumer,
     CoroutineFeature by CoroutineFeature.IO.withTimings(),
@@ -67,9 +66,7 @@ internal class ForgeBEventConsumer(
         } ?: return
 
         withContext(dispatchers.Main) {
-            MinecraftUtil.serverOrNull?.playerList?.players.orEmpty()
-                .map(ServerPlayer::asKAudience)
-                .sendMessage(text)
+            platformServer.broadcast(text)
         }
     }
 

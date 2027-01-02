@@ -3,10 +3,10 @@
 package ru.astrainteractive.messagebridge.link.command
 
 import org.telegram.telegrambots.meta.api.objects.Update
+import ru.astrainteractive.astralibs.localization.component.toPlainText
 import ru.astrainteractive.klibs.kstorage.api.CachedKrate
 import ru.astrainteractive.klibs.kstorage.api.getValue
 import ru.astrainteractive.messagebridge.core.api.config.model.PluginTranslation
-import ru.astrainteractive.messagebridge.core.api.util.toMessengerText
 import ru.astrainteractive.messagebridge.link.model.MessengerAccount
 import ru.astrainteractive.messagebridge.link.usecase.LinkAccountUseCase
 import ru.astrainteractive.messagebridge.link.util.asMessage
@@ -24,8 +24,8 @@ internal class TelegramLinkInterceptor(
         val message = event.message ?: return Interception.Pass
         val code = message.text?.toLinkCode() ?: return Interception.Pass
         val user = message.from ?: return Interception.Consumed
-        val username = user.userName ?: return Interception.Reply(translation.link.noUsername.toMessengerText())
+        val username = user.userName ?: return Interception.Reply(translation.link.noUsername.toPlainText())
         val response = linkAccountUseCase(code, MessengerAccount.Telegram(id = user.id, username = username))
-        return Interception.Reply(response.asMessage(translation.link).toMessengerText())
+        return Interception.Reply(response.asMessage(translation.link).toPlainText())
     }
 }

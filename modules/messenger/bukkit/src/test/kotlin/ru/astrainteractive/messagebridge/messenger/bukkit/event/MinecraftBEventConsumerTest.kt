@@ -13,8 +13,8 @@ import kotlinx.coroutines.MainCoroutineDispatcher
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.test.TestResult
 import kotlinx.coroutines.test.runTest
-import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer
 import ru.astrainteractive.astralibs.localization.component.LocalizableComponent
+import ru.astrainteractive.astralibs.localization.component.toPlainText
 import ru.astrainteractive.astralibs.localization.locale.MinecraftLocales
 import ru.astrainteractive.klibs.kstorage.api.asCachedKrate
 import ru.astrainteractive.klibs.kstorage.api.impl.DefaultMutableKrate
@@ -63,7 +63,7 @@ class MinecraftBEventConsumerTest {
     }
 
     private fun plainText(component: LocalizableComponent): String {
-        return PlainTextComponentSerializer.plainText().serialize(component.toComponent(MinecraftLocales.EN_US))
+        return component.toPlainText(MinecraftLocales.EN_US)
     }
 
     @Test

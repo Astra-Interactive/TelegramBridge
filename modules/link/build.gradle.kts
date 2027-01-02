@@ -33,6 +33,7 @@ dependencies {
 
     testImplementation(libs.driver.h2)
     testImplementation(libs.kotlin.coroutines.test)
+    testImplementation(libs.minecraft.astralibs.test.fixtures)
     testImplementation(libs.minecraft.brigadier)
     testImplementation(libs.minecraft.kyori.api)
     testImplementation(libs.minecraft.kyori.legacy)

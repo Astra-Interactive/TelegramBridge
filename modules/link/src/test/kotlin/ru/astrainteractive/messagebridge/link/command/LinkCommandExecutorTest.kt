@@ -4,19 +4,17 @@ package ru.astrainteractive.messagebridge.link.command
 
 import kotlinx.coroutines.test.TestResult
 import kotlinx.coroutines.test.runTest
-import net.kyori.adventure.text.Component
-import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer
 import ru.astrainteractive.astralibs.localization.component.LocalizableComponent
+import ru.astrainteractive.astralibs.localization.component.toPlainText
 import ru.astrainteractive.astralibs.localization.text.LocalizedText
+import ru.astrainteractive.astralibs.testing.player.FakeOnlineKPlayer
 import ru.astrainteractive.klibs.kstorage.api.asCachedKrate
 import ru.astrainteractive.klibs.kstorage.api.impl.DefaultMutableKrate
 import ru.astrainteractive.messagebridge.core.api.config.model.PluginTranslation
 import ru.astrainteractive.messagebridge.link.code.fake.FakeLinkCodeRepository
 import ru.astrainteractive.messagebridge.link.code.model.CodeUser
 import ru.astrainteractive.messagebridge.link.fake.FakeLinkedPlayerRepository
-import ru.astrainteractive.messagebridge.link.fake.RecordingOnlineKPlayer
 import ru.astrainteractive.messagebridge.link.model.MessengerAccount
-import java.util.Locale
 import java.util.UUID
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -30,25 +28,17 @@ class LinkCommandExecutorTest {
         linkedPlayerRepository = linkedPlayerRepository,
         translationKrate = DefaultMutableKrate(factory = { translation }, loader = { null }).asCachedKrate()
     )
-    private val admin = RecordingOnlineKPlayer(
+    private val admin = FakeOnlineKPlayer(
         uuid = UUID.fromString("5e4a7f7a-0000-4000-8000-000000000001"),
         name = "Admin"
     )
-    private val steve = RecordingOnlineKPlayer(
+    private val steve = FakeOnlineKPlayer(
         uuid = UUID.fromString("5e4a7f7a-0000-4000-8000-000000000002"),
         name = "Steve"
     )
 
-    private fun plainTextOf(component: Component): String {
-        return PlainTextComponentSerializer.plainText().serialize(component)
-    }
-
-    private fun plainTextOf(message: LocalizableComponent): String {
-        return plainTextOf(message.toComponent(Locale.ROOT))
-    }
-
-    private fun assertReadOnly(player: RecordingOnlineKPlayer, message: LocalizableComponent) {
-        assertEquals(listOf(message), player.messages)
+    private fun assertReadOnly(player: FakeOnlineKPlayer, message: LocalizableComponent) {
+        assertEquals(listOf(message.toComponent(player.locale)), player.sentComponents)
     }
 
     @Test
@@ -57,7 +47,7 @@ class LinkCommandExecutorTest {
             executor.onIntent(LinkCommandExecutor.Intent.Link(steve))
 
             assertEquals(listOf(CodeUser(name = "Steve", uuid = steve.uuid)), linkCodeRepository.codeUsers)
-            assertEquals(listOf(plainTextOf(translation.link.codeCreated(4821))), steve.messages.map(::plainTextOf))
+            assertEquals(listOf(translation.link.codeCreated(4821).toPlainText()), steve.sentPlainMessages)
         }
     }
 
@@ -79,7 +69,7 @@ class LinkCommandExecutorTest {
 
             assertEquals(
                 listOf("DiscordID: 42; telegramUsername: steve_tg; minecraftUUID: ${steve.uuid}"),
-                admin.messages.map(::plainTextOf)
+                admin.sentPlainMessages
             )
         }
     }
@@ -113,7 +103,7 @@ class LinkCommandExecutorTest {
                 LinkCommandExecutor.Intent.UserInfo(targetPlayerUuid = steve.uuid, sender = admin)
             )
 
-            assertEquals(listOf("${steve.uuid} is 42 and steve_tg"), admin.messages.map(::plainTextOf))
+            assertEquals(listOf("${steve.uuid} is 42 and steve_tg"), admin.sentPlainMessages)
         }
     }
 

@@ -1,6 +1,7 @@
 package ru.astrainteractive.messagebridge.messenger.discord.message
 
 import net.dv8tion.jda.api.events.message.MessageReceivedEvent
+import ru.astrainteractive.astralibs.localization.component.toPlainText
 import ru.astrainteractive.astralibs.server.bridge.PlatformServer
 import ru.astrainteractive.astralibs.server.player.OnlineKPlayer
 import ru.astrainteractive.klibs.kstorage.api.CachedKrate
@@ -8,7 +9,6 @@ import ru.astrainteractive.klibs.kstorage.api.getValue
 import ru.astrainteractive.klibs.mikro.core.logging.JUtiltLogger
 import ru.astrainteractive.klibs.mikro.core.logging.Logger
 import ru.astrainteractive.messagebridge.core.api.config.model.PluginTranslation
-import ru.astrainteractive.messagebridge.core.api.util.toMessengerText
 import ru.astrainteractive.messagebridge.messenger.discord.message.model.DiscordCommand
 
 internal class DiscordCommandHandler(
@@ -26,7 +26,7 @@ internal class DiscordCommandHandler(
                 val text = translation.onlinePlayers.message(
                     count = players.size,
                     players = players.joinToString(separator = ", "),
-                ).toMessengerText()
+                ).toPlainText()
                 messageSender.reply(event.message, text)
             }
         }

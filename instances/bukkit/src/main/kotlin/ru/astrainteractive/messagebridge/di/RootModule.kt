@@ -14,6 +14,7 @@ import ru.astrainteractive.astralibs.command.api.registrar.PaperCommandRegistrar
 import ru.astrainteractive.astralibs.coroutines.DefaultBukkitDispatchers
 import ru.astrainteractive.astralibs.lifecycle.Lifecycle
 import ru.astrainteractive.astralibs.lifecycle.LifecyclePlugin
+import ru.astrainteractive.astralibs.lifecycle.asLifecycle
 import ru.astrainteractive.astralibs.server.bridge.BukkitPlatformServer
 import ru.astrainteractive.astralibs.server.permission.LuckPermsProvider
 import ru.astrainteractive.klibs.mikro.core.logging.JUtiltLogger
@@ -98,25 +99,26 @@ internal class RootModule(
         )
     }
 
-    private val lifecycles: List<Lifecycle>
-        get() = listOf(
+    private val modulesLifecycle: Lifecycle by lazy {
+        listOf(
             coreModule.lifecycle,
             bukkitMessengerModule.lifecycle,
             jdaMessengerModule.lifecycle,
             telegramMessengerModule.lifecycle,
             linkModule.lifecycle,
             commandModule.lifecycle
-        )
+        ).asLifecycle(logger = this)
+    }
 
     val lifecycle = Lifecycle.Lambda(
         onEnable = {
             coreModule.ioScope.launch {
                 bEventChannel.consume(ServerOpenBEvent)
             }
-            lifecycles.forEach(Lifecycle::onEnable)
+            modulesLifecycle.onEnable()
         },
         onReload = {
-            lifecycles.forEach(Lifecycle::onReload)
+            modulesLifecycle.onReload()
         },
         onDisable = {
             @Suppress("RunBlockingOutsideBoundary")
@@ -127,7 +129,7 @@ internal class RootModule(
                         .joinAll()
                 } ?: warn { "#onDisable messengers did not consume $ServerClosedBEvent within $SERVER_CLOSED_TIMEOUT" }
             }
-            lifecycles.reversed().forEach(Lifecycle::onDisable)
+            modulesLifecycle.onDisable()
         }
     )
 

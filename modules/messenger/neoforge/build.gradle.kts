@@ -27,6 +27,7 @@ dependencies {
     implementation(projects.modules.messenger.api)
 
     testImplementation(libs.kotlin.coroutines.test)
+    testImplementation(libs.minecraft.astralibs.test.fixtures)
     testImplementation(libs.tests.kotlin.test)
     testImplementation(testFixtures(projects.modules.messenger.api))
 }

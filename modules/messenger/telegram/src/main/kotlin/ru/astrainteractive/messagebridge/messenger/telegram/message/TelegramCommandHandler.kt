@@ -3,6 +3,7 @@
 package ru.astrainteractive.messagebridge.messenger.telegram.message
 
 import org.telegram.telegrambots.meta.api.objects.Update
+import ru.astrainteractive.astralibs.localization.component.toPlainText
 import ru.astrainteractive.astralibs.server.bridge.PlatformServer
 import ru.astrainteractive.astralibs.server.player.OnlineKPlayer
 import ru.astrainteractive.klibs.kstorage.api.CachedKrate
@@ -10,7 +11,6 @@ import ru.astrainteractive.klibs.kstorage.api.getValue
 import ru.astrainteractive.klibs.mikro.core.logging.JUtiltLogger
 import ru.astrainteractive.klibs.mikro.core.logging.Logger
 import ru.astrainteractive.messagebridge.core.api.config.model.PluginTranslation
-import ru.astrainteractive.messagebridge.core.api.util.toMessengerText
 import ru.astrainteractive.messagebridge.messenger.telegram.message.model.TelegramCommand
 
 internal class TelegramCommandHandler(
@@ -30,7 +30,7 @@ internal class TelegramCommandHandler(
                 val text = translation.onlinePlayers.message(
                     count = players.size,
                     players = players.joinToString(separator = ", "),
-                ).toMessengerText()
+                ).toPlainText()
                 messageSender.send(chatId, text, originalMessageId)
             }
         }

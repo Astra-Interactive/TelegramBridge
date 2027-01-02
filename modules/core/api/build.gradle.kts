@@ -13,7 +13,6 @@ linter {
 
 dependencies {
     compileOnly(libs.minecraft.brigadier)
-    compileOnly(libs.minecraft.kyori.plain)
 
     implementation(libs.klibs.kstorage)
     implementation(libs.klibs.mikro.core)
@@ -25,7 +24,9 @@ dependencies {
 
     testFixturesCompileOnly(libs.minecraft.brigadier)
     testFixturesImplementation(libs.kotlin.coroutines.core)
+    testFixturesImplementation(libs.minecraft.astralibs.command)
 
+    testImplementation(libs.minecraft.astralibs.test.fixtures)
     testImplementation(libs.minecraft.brigadier)
     testImplementation(libs.minecraft.kyori.legacy)
     testImplementation(libs.minecraft.kyori.minimessage)

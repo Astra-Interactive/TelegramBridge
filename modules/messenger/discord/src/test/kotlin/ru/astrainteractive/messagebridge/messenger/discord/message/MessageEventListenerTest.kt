@@ -1,4 +1,4 @@
-@file:Suppress("FunctionNaming", "ArgumentPerLine", "ExpressionBodyOnOneLine", "OneTypeFamilyPerFile")
+@file:Suppress("FunctionNaming", "ArgumentPerLine", "ExpressionBodyOnOneLine")
 
 package ru.astrainteractive.messagebridge.messenger.discord.message
 
@@ -15,9 +15,7 @@ import net.dv8tion.jda.api.entities.channel.ChannelType
 import net.dv8tion.jda.api.entities.channel.unions.MessageChannelUnion
 import net.dv8tion.jda.api.events.message.MessageReceivedEvent
 import net.dv8tion.jda.api.requests.restaction.MessageCreateAction
-import ru.astrainteractive.astralibs.server.bridge.PlatformServer
-import ru.astrainteractive.astralibs.server.player.KPlayer
-import ru.astrainteractive.astralibs.server.player.OnlineKPlayer
+import ru.astrainteractive.astralibs.testing.server.FakePlatformServer
 import ru.astrainteractive.klibs.kstorage.api.asCachedKrate
 import ru.astrainteractive.klibs.kstorage.api.impl.DefaultMutableKrate
 import ru.astrainteractive.klibs.mikro.core.util.tryCast
@@ -39,23 +37,10 @@ import ru.astrainteractive.messagebridge.messenger.discord.message.mapping.Disco
 import ru.astrainteractive.messagebridge.messenger.discord.message.mapping.DiscordMessageRelevanceMapper
 import ru.astrainteractive.messagebridge.messenger.discord.message.mapping.DiscordReplyMapper
 import ru.astrainteractive.messagebridge.messenger.discord.relay.DiscordRelayedMessageCache
-import java.util.UUID
 import java.util.function.Consumer
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
-
-private object EmptyPlatformServer : PlatformServer {
-    override fun getOnlinePlayers(): List<OnlineKPlayer> = emptyList()
-
-    override fun findOnlinePlayer(uuid: UUID): OnlineKPlayer? = null
-
-    override fun findOfflinePlayer(uuid: UUID): KPlayer? = null
-
-    override fun findOnlinePlayer(name: String): OnlineKPlayer? = null
-
-    override fun findOfflinePlayer(name: String): KPlayer? = null
-}
 
 class MessageEventListenerTest {
     private val configKrate = DefaultMutableKrate(
@@ -120,7 +105,7 @@ class MessageEventListenerTest {
             commandMapper = DiscordCommandMapper(),
             commandHandler = DiscordCommandHandler(
                 messageSender = messageSender,
-                platformServer = EmptyPlatformServer,
+                platformServer = FakePlatformServer(),
                 translationKrate = translationKrate
             ),
             replyMapper = DiscordReplyMapper(

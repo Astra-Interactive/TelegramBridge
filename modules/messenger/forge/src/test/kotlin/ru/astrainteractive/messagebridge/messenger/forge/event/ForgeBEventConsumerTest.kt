@@ -7,6 +7,7 @@ import kotlinx.coroutines.MainCoroutineDispatcher
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.test.TestResult
 import kotlinx.coroutines.test.runTest
+import ru.astrainteractive.astralibs.testing.server.FakePlatformServer
 import ru.astrainteractive.klibs.kstorage.api.asCachedKrate
 import ru.astrainteractive.klibs.kstorage.api.impl.DefaultMutableKrate
 import ru.astrainteractive.klibs.mikro.core.dispatchers.KotlinDispatchers
@@ -45,6 +46,7 @@ class ForgeBEventConsumerTest {
         return ForgeBEventConsumer(
             translationKrate = translationKrate,
             dispatchers = UnusedDispatchers,
+            platformServer = FakePlatformServer(),
             bEventReceiver = FakeBEventReceiver(emptyFlow())
         )
     }

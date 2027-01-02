@@ -38,15 +38,13 @@ import org.telegram.telegrambots.meta.api.objects.User
 import org.telegram.telegrambots.meta.api.objects.chat.Chat
 import org.telegram.telegrambots.meta.api.objects.forum.ForumTopicCreated
 import org.telegram.telegrambots.meta.api.objects.message.Message
-import ru.astrainteractive.astralibs.server.bridge.PlatformServer
-import ru.astrainteractive.astralibs.server.player.KPlayer
-import ru.astrainteractive.astralibs.server.player.OnlineKPlayer
+import ru.astrainteractive.astralibs.localization.component.toPlainText
+import ru.astrainteractive.astralibs.testing.server.FakePlatformServer
 import ru.astrainteractive.klibs.kstorage.api.asCachedKrate
 import ru.astrainteractive.klibs.kstorage.api.impl.DefaultMutableKrate
 import ru.astrainteractive.klibs.mikro.core.dispatchers.KotlinDispatchers
 import ru.astrainteractive.messagebridge.core.api.config.model.PluginConfiguration
 import ru.astrainteractive.messagebridge.core.api.config.model.PluginTranslation
-import ru.astrainteractive.messagebridge.core.api.util.toMessengerText
 import ru.astrainteractive.messagebridge.messenger.api.api.MessageInterceptor
 import ru.astrainteractive.messagebridge.messenger.api.fake.FakeBEventConsumer
 import ru.astrainteractive.messagebridge.messenger.api.model.AuthorId
@@ -63,7 +61,6 @@ import ru.astrainteractive.messagebridge.messenger.telegram.message.mapping.Tele
 import ru.astrainteractive.messagebridge.messenger.telegram.message.mapping.TelegramMessageValidatorMapper
 import ru.astrainteractive.messagebridge.messenger.telegram.message.mapping.TelegramReplyMapper
 import ru.astrainteractive.messagebridge.messenger.telegram.relay.memory.TelegramRelayedMessageCache
-import java.util.UUID
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.time.Clock
@@ -83,18 +80,6 @@ private class TestDispatchers(dispatcher: CoroutineDispatcher) : KotlinDispatche
     override val IO: CoroutineDispatcher = dispatcher
     override val Default: CoroutineDispatcher = dispatcher
     override val Unconfined: CoroutineDispatcher = dispatcher
-}
-
-private object EmptyPlatformServer : PlatformServer {
-    override fun getOnlinePlayers(): List<OnlineKPlayer> = emptyList()
-
-    override fun findOnlinePlayer(uuid: UUID): OnlineKPlayer? = null
-
-    override fun findOfflinePlayer(uuid: UUID): KPlayer? = null
-
-    override fun findOnlinePlayer(name: String): OnlineKPlayer? = null
-
-    override fun findOfflinePlayer(name: String): KPlayer? = null
 }
 
 private class FixedClock(private val now: Instant) : Clock {
@@ -172,7 +157,7 @@ class TelegramChatConsumerTest {
         val authorMapper = TelegramAuthorMapper(translationKrate = translationKrate)
         val commandHandler = TelegramCommandHandler(
             messageSender = messageSender,
-            platformServer = EmptyPlatformServer,
+            platformServer = FakePlatformServer(),
             translationKrate = translationKrate
         )
         return TelegramChatConsumer(
@@ -336,7 +321,7 @@ class TelegramChatConsumerTest {
 
             assertEquals(emptyList(), interceptedTexts)
             assertEquals(listOf("sendmessage", "deletemessage"), sentRequests.map(TelegramRequest::method))
-            assertEquals(translation.chat.illegalDisplayName.toMessengerText(), sentRequests.first().text)
+            assertEquals(translation.chat.illegalDisplayName.toPlainText(), sentRequests.first().text)
         }
     }
 

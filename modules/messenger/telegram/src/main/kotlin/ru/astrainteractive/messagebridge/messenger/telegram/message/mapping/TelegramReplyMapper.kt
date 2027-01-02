@@ -3,11 +3,11 @@
 package ru.astrainteractive.messagebridge.messenger.telegram.message.mapping
 
 import org.telegram.telegrambots.meta.api.objects.message.Message
+import ru.astrainteractive.astralibs.localization.component.toPlainText
 import ru.astrainteractive.klibs.kstorage.api.CachedKrate
 import ru.astrainteractive.klibs.kstorage.api.getValue
 import ru.astrainteractive.messagebridge.core.api.config.model.PluginConfiguration
 import ru.astrainteractive.messagebridge.core.api.config.model.PluginTranslation
-import ru.astrainteractive.messagebridge.core.api.util.toMessengerText
 import ru.astrainteractive.messagebridge.messenger.api.model.AuthorId
 import ru.astrainteractive.messagebridge.messenger.api.model.ChatId
 import ru.astrainteractive.messagebridge.messenger.api.model.MessageRef
@@ -49,7 +49,7 @@ internal class TelegramReplyMapper(
         val text = replied.text ?: replied.caption.orEmpty()
         if (isOwnMessage(replied)) {
             return Text.Reply(
-                author = translation.chat.replyServer.toMessengerText(),
+                author = translation.chat.replyServer.toPlainText(),
                 authorId = null,
                 text = text,
                 target = target

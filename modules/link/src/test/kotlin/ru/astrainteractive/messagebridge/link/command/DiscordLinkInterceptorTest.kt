@@ -17,13 +17,13 @@ import net.dv8tion.jda.api.entities.channel.unions.MessageChannelUnion
 import net.dv8tion.jda.api.events.message.MessageReceivedEvent
 import net.dv8tion.jda.api.requests.ErrorResponse
 import net.dv8tion.jda.api.requests.restaction.CacheRestAction
+import ru.astrainteractive.astralibs.localization.component.toPlainText
 import ru.astrainteractive.klibs.kstorage.api.asCachedKrate
 import ru.astrainteractive.klibs.kstorage.api.impl.DefaultMutableKrate
 import ru.astrainteractive.klibs.mikro.core.util.tryCast
 import ru.astrainteractive.messagebridge.core.api.config.model.ChannelId
 import ru.astrainteractive.messagebridge.core.api.config.model.PluginConfiguration
 import ru.astrainteractive.messagebridge.core.api.config.model.PluginTranslation
-import ru.astrainteractive.messagebridge.core.api.util.toMessengerText
 import ru.astrainteractive.messagebridge.link.code.memory.InMemoryLinkCodeRepository
 import ru.astrainteractive.messagebridge.link.code.model.CodeUser
 import ru.astrainteractive.messagebridge.link.fake.FakeLinkRoleRepository
@@ -159,7 +159,7 @@ class DiscordLinkInterceptorTest {
 
             val interception = interceptor.intercept(event("/link $code", stevie, ChannelType.TEXT))
 
-            assertEquals(Interception.Reply(translation.link.success.toMessengerText()), interception)
+            assertEquals(Interception.Reply(translation.link.success.toPlainText()), interception)
             assertEquals(
                 MessengerAccount.Discord(id = DISCORD_ID, name = "Stevie"),
                 linkedPlayerRepository.linkedPlayers[steve.uuid]?.discord
@@ -187,7 +187,7 @@ class DiscordLinkInterceptorTest {
 
             val interception = interceptor.intercept(event("$code", null, ChannelType.PRIVATE))
 
-            assertEquals(Interception.Reply(translation.link.success.toMessengerText()), interception)
+            assertEquals(Interception.Reply(translation.link.success.toPlainText()), interception)
             assertEquals(
                 MessengerAccount.Discord(id = DISCORD_ID, name = "Stevie"),
                 linkedPlayerRepository.linkedPlayers[steve.uuid]?.discord
@@ -203,7 +203,7 @@ class DiscordLinkInterceptorTest {
 
             val interception = interceptor.intercept(event("$code", null, ChannelType.PRIVATE))
 
-            assertEquals(Interception.Reply(translation.link.notServerMember.toMessengerText()), interception)
+            assertEquals(Interception.Reply(translation.link.notServerMember.toPlainText()), interception)
             assertTrue(linkedPlayerRepository.linkedPlayers.isEmpty())
             assertEquals(steve, linkCodeRepository.findUserByCode(code))
             assertTrue(roleChanges.tryReceive().isFailure)
@@ -219,7 +219,7 @@ class DiscordLinkInterceptorTest {
 
             val interception = interceptor.intercept(event("$code", null, ChannelType.PRIVATE))
 
-            assertEquals(Interception.Reply(translation.link.success.toMessengerText()), interception)
+            assertEquals(Interception.Reply(translation.link.success.toPlainText()), interception)
             assertEquals(stevieGrant, roleChanges.tryReceive().getOrNull())
         }
     }
@@ -233,7 +233,7 @@ class DiscordLinkInterceptorTest {
 
             val interception = interceptor.intercept(event("$code", null, ChannelType.PRIVATE))
 
-            assertEquals(Interception.Reply(translation.link.unknownError.toMessengerText()), interception)
+            assertEquals(Interception.Reply(translation.link.unknownError.toPlainText()), interception)
             assertTrue(linkedPlayerRepository.linkedPlayers.isEmpty())
             assertEquals(steve, linkCodeRepository.findUserByCode(code))
             assertTrue(roleChanges.tryReceive().isFailure)
@@ -250,7 +250,7 @@ class DiscordLinkInterceptorTest {
 
             val interception = interceptor.intercept(event("$code", null, ChannelType.PRIVATE))
 
-            assertEquals(Interception.Reply(translation.link.unknownError.toMessengerText()), interception)
+            assertEquals(Interception.Reply(translation.link.unknownError.toPlainText()), interception)
             assertTrue(linkedPlayerRepository.linkedPlayers.isEmpty())
             assertEquals(steve, linkCodeRepository.findUserByCode(code))
             assertTrue(roleChanges.tryReceive().isFailure)
@@ -265,7 +265,7 @@ class DiscordLinkInterceptorTest {
 
             val interception = interceptor.intercept(event("$code", null, ChannelType.PRIVATE))
 
-            assertEquals(Interception.Reply(translation.link.unknownError.toMessengerText()), interception)
+            assertEquals(Interception.Reply(translation.link.unknownError.toPlainText()), interception)
             assertTrue(linkedPlayerRepository.linkedPlayers.isEmpty())
             assertEquals(steve, linkCodeRepository.findUserByCode(code))
             assertTrue(roleChanges.tryReceive().isFailure)
@@ -281,7 +281,7 @@ class DiscordLinkInterceptorTest {
 
             val interception = interceptor.intercept(event("$code", null, ChannelType.PRIVATE))
 
-            assertEquals(Interception.Reply(translation.link.unknownError.toMessengerText()), interception)
+            assertEquals(Interception.Reply(translation.link.unknownError.toPlainText()), interception)
             assertTrue(linkedPlayerRepository.linkedPlayers.isEmpty())
             assertEquals(steve, linkCodeRepository.findUserByCode(code))
             assertEquals(1, logRecords.size)

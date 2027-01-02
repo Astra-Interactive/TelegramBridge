@@ -1,12 +1,12 @@
 package ru.astrainteractive.messagebridge.messenger.telegram.message
 
 import org.telegram.telegrambots.meta.api.objects.Update
+import ru.astrainteractive.astralibs.localization.component.toPlainText
 import ru.astrainteractive.klibs.kstorage.api.CachedKrate
 import ru.astrainteractive.klibs.kstorage.api.getValue
 import ru.astrainteractive.klibs.mikro.core.logging.JUtiltLogger
 import ru.astrainteractive.klibs.mikro.core.logging.Logger
 import ru.astrainteractive.messagebridge.core.api.config.model.PluginTranslation
-import ru.astrainteractive.messagebridge.core.api.util.toMessengerText
 
 internal class TelegramMessageRejector(
     translationKrate: CachedKrate<PluginTranslation>,
@@ -35,7 +35,7 @@ internal class TelegramMessageRejector(
 
     suspend fun rejectIllegalDisplayName(update: Update) {
         verbose { "#consume display name rejected by regex" }
-        reply(update, translation.chat.illegalDisplayName.toMessengerText())
+        reply(update, translation.chat.illegalDisplayName.toPlainText())
         delete(update)
     }
 }
