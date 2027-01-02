@@ -4,6 +4,8 @@ package ru.astrainteractive.messagebridge.core.api.config.model
 
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import ru.astrainteractive.astralibs.command.api.exception.CommandErrorMessages
+import ru.astrainteractive.astralibs.command.api.reload.ReloadMessages
 import ru.astrainteractive.astralibs.localization.component.LocalizableComponent
 import ru.astrainteractive.astralibs.localization.component.PlaceholderReplacement
 import ru.astrainteractive.astralibs.localization.component.replace
@@ -36,50 +38,50 @@ data class PluginTranslation(
     @Serializable
     data class CommandError(
         @SerialName("no_permission")
-        val noPermission: LocalizedText = LocalizedText.build {
+        override val noPermission: LocalizedText = LocalizedText.build {
             translation(MinecraftLocales.RU_RU, "&#db2c18У вас нет прав!")
             translation(MinecraftLocales.EN_US, "&#db2c18You don't have permission!")
         },
         @SerialName("wrong_usage")
-        val wrongUsage: LocalizedText = LocalizedText.build {
+        override val wrongUsage: LocalizedText = LocalizedText.build {
             translation(MinecraftLocales.RU_RU, "&#db2c18Команда введена неверно!")
             translation(MinecraftLocales.EN_US, "&#db2c18Wrong usage!")
         },
         @SerialName("only_player_command")
-        val onlyPlayerCommand: LocalizedText = LocalizedText.build {
+        override val playersOnly: LocalizedText = LocalizedText.build {
             translation(MinecraftLocales.RU_RU, "&#db2c18Эта команда только для игроков!")
             translation(MinecraftLocales.EN_US, "&#db2c18This command is for players only!")
         },
         @SerialName("player_not_found")
-        val playerNotFound: LocalizedText = LocalizedText.build {
+        override val playerNotFound: LocalizedText = LocalizedText.build {
             translation(MinecraftLocales.RU_RU, "&#db2c18Игрок не найден!")
             translation(MinecraftLocales.EN_US, "&#db2c18Player not found!")
         },
         @SerialName("invalid_argument")
-        val invalidArgument: LocalizedText = LocalizedText.build {
+        override val invalidArgument: LocalizedText = LocalizedText.build {
             translation(MinecraftLocales.RU_RU, "&#db2c18Неверное значение аргумента!")
             translation(MinecraftLocales.EN_US, "&#db2c18Invalid argument value!")
         },
         @SerialName("unknown_error")
-        val unknownError: LocalizedText = LocalizedText.build {
+        override val unknownError: LocalizedText = LocalizedText.build {
             translation(MinecraftLocales.RU_RU, "&#db2c18Команда не сработала: неизвестная ошибка")
             translation(MinecraftLocales.EN_US, "&#db2c18The command failed with an unknown error")
         }
-    )
+    ) : CommandErrorMessages
 
     @Serializable
     data class Reload(
         @SerialName("started")
-        val started: LocalizedText = LocalizedText.build {
+        override val started: LocalizedText = LocalizedText.build {
             translation(MinecraftLocales.RU_RU, "&#dbbb18Перезагружаю плагин")
             translation(MinecraftLocales.EN_US, "&#dbbb18Reloading the plugin")
         },
         @SerialName("completed")
-        val completed: LocalizedText = LocalizedText.build {
+        override val completed: LocalizedText = LocalizedText.build {
             translation(MinecraftLocales.RU_RU, "&#42f596Плагин перезагружен")
             translation(MinecraftLocales.EN_US, "&#42f596Reload complete")
         }
-    )
+    ) : ReloadMessages
 
     @Serializable
     data class Send(

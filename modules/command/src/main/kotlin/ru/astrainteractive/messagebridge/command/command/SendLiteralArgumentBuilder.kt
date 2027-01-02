@@ -6,11 +6,11 @@ import com.mojang.brigadier.context.CommandContext
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import ru.astrainteractive.astralibs.command.api.brigadier.command.MultiplatformCommand
+import ru.astrainteractive.astralibs.command.api.exception.CommandExceptionHandler
 import ru.astrainteractive.astralibs.command.api.exception.LocalizableComponentCommandException
 import ru.astrainteractive.klibs.kstorage.api.CachedKrate
 import ru.astrainteractive.klibs.kstorage.api.getValue
 import ru.astrainteractive.messagebridge.command.util.stripLegacyColors
-import ru.astrainteractive.messagebridge.core.api.command.api.CommandExceptionHandler
 import ru.astrainteractive.messagebridge.core.api.config.model.PluginTranslation
 import ru.astrainteractive.messagebridge.core.api.permission.model.PluginPermission
 import ru.astrainteractive.messagebridge.messenger.api.api.BEventConsumer
@@ -49,7 +49,7 @@ internal class SendLiteralArgumentBuilder(
                     "text",
                     StringArgumentType.greedyString()
                 ) { textArg ->
-                    runs(commandExceptionHandler::handle) { ctx ->
+                    runs { ctx ->
                         sendAnnouncement(
                             ctx = ctx,
                             rawText = ctx.requireArgument(textArg),
@@ -57,7 +57,7 @@ internal class SendLiteralArgumentBuilder(
                         )
                     }
                 }
-                runs(commandExceptionHandler::handle) { ctx ->
+                runs { ctx ->
                     sendAnnouncement(
                         ctx = ctx,
                         rawText = "",
@@ -78,13 +78,13 @@ internal class SendLiteralArgumentBuilder(
                     "target",
                     StringArgumentType.greedyString()
                 ) { targetArg ->
-                    runs(commandExceptionHandler::handle) { ctx ->
+                    runs { ctx ->
                         ctx.requirePermission(PluginPermission.Send)
                         val target = ctx.requireArgument(targetArg).substringBefore(' ')
                         throw LocalizableComponentCommandException(translation.send.unknownTarget(target))
                     }
                 }
-                runs(commandExceptionHandler::handle) { ctx ->
+                runs { ctx ->
                     ctx.requirePermission(PluginPermission.Send)
                     throw LocalizableComponentCommandException(translation.commandError.wrongUsage)
                 }
