@@ -8,10 +8,10 @@ import org.telegram.telegrambots.meta.api.objects.Update
 import org.telegram.telegrambots.meta.api.objects.User
 import org.telegram.telegrambots.meta.api.objects.message.Message
 import ru.astrainteractive.astralibs.localization.component.LocalizableComponent
+import ru.astrainteractive.astralibs.localization.component.toPlainText
 import ru.astrainteractive.klibs.kstorage.api.asCachedKrate
 import ru.astrainteractive.klibs.kstorage.api.impl.DefaultMutableKrate
 import ru.astrainteractive.messagebridge.core.api.config.model.PluginTranslation
-import ru.astrainteractive.messagebridge.core.api.util.toMessengerText
 import ru.astrainteractive.messagebridge.link.code.memory.InMemoryLinkCodeRepository
 import ru.astrainteractive.messagebridge.link.code.model.CodeUser
 import ru.astrainteractive.messagebridge.link.fake.FakeLinkRoleRepository
@@ -48,7 +48,7 @@ class TelegramLinkInterceptorTest {
         return update
     }
 
-    private fun reply(text: LocalizableComponent): Interception = Interception.Reply(text.toMessengerText())
+    private fun reply(text: LocalizableComponent): Interception = Interception.Reply(text.toPlainText())
 
     @Test
     fun GIVEN_update_without_message_WHEN_intercepted_THEN_it_passes(): TestResult {

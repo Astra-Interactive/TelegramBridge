@@ -10,7 +10,10 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.test.TestResult
 import kotlinx.coroutines.test.runTest
 import ru.astrainteractive.astralibs.command.api.brigadier.command.MultiplatformCommand
-import ru.astrainteractive.astralibs.localization.component.LocalizableComponent
+import ru.astrainteractive.astralibs.command.api.brigadier.sender.KPlayerKCommandSender
+import ru.astrainteractive.astralibs.testing.command.FakeMultiplatformCommands
+import ru.astrainteractive.astralibs.testing.player.FakeOnlineKPlayer
+import ru.astrainteractive.astralibs.testing.server.FakePlatformServer
 import ru.astrainteractive.klibs.kstorage.api.asCachedKrate
 import ru.astrainteractive.klibs.kstorage.api.impl.DefaultMutableKrate
 import ru.astrainteractive.messagebridge.core.api.command.fake.FakeCommandExceptionHandler
@@ -18,9 +21,6 @@ import ru.astrainteractive.messagebridge.core.api.config.model.PluginConfigurati
 import ru.astrainteractive.messagebridge.core.api.config.model.PluginTranslation
 import ru.astrainteractive.messagebridge.link.fake.FakeLinkRoleRepository
 import ru.astrainteractive.messagebridge.link.fake.FakeLinkedPlayerRepository
-import ru.astrainteractive.messagebridge.link.fake.FakeMultiplatformCommands
-import ru.astrainteractive.messagebridge.link.fake.FakePlatformServer
-import ru.astrainteractive.messagebridge.link.fake.RecordingOnlineKPlayer
 import ru.astrainteractive.messagebridge.link.model.LinkPermission
 import ru.astrainteractive.messagebridge.link.model.MessengerAccount
 import ru.astrainteractive.messagebridge.link.usecase.RevokeLinkedDiscordRoleUseCase
@@ -38,12 +38,12 @@ class UnlinkLiteralArgumentBuilderTest {
         configKrate = DefaultMutableKrate(factory = { PluginConfiguration() }, loader = { null }).asCachedKrate(),
         roleChanges = Channel(Channel.UNLIMITED)
     )
-    private val admin = RecordingOnlineKPlayer(
+    private val admin = FakeOnlineKPlayer(
         uuid = UUID.fromString("5e4a7f7a-0000-4000-8000-000000000001"),
         name = "Admin",
-        permissions = setOf(LinkPermission.UnlinkPlayer)
+        grantedPermissions = setOf(LinkPermission.UnlinkPlayer.value)
     )
-    private val steve = RecordingOnlineKPlayer(
+    private val steve = FakeOnlineKPlayer(
         uuid = UUID.fromString("5e4a7f7a-0000-4000-8000-000000000002"),
         name = "Steve"
     )
@@ -58,8 +58,11 @@ class UnlinkLiteralArgumentBuilderTest {
         )
     }
 
-    private fun execute(input: String, sender: RecordingOnlineKPlayer) {
-        val multiplatformCommand = MultiplatformCommand(FakeMultiplatformCommands(sender))
+    private fun execute(input: String, sender: FakeOnlineKPlayer) {
+        val exceptionHandler = FakeCommandExceptionHandler()
+        val multiplatformCommand = MultiplatformCommand(
+            FakeMultiplatformCommands { KPlayerKCommandSender(sender) }
+        ).withFailureHandler(exceptionHandler::onFailure)
         val builder = UnlinkLiteralArgumentBuilder(
             executor = UnlinkCommandExecutor(
                 linkedPlayerRepository = linkedPlayerRepository,
@@ -70,7 +73,7 @@ class UnlinkLiteralArgumentBuilderTest {
             ioScope = ioScope,
             multiplatformCommand = multiplatformCommand,
             platformServer = FakePlatformServer(onlinePlayers = listOf(admin, steve)),
-            commandExceptionHandler = FakeCommandExceptionHandler()
+            commandExceptionHandler = exceptionHandler
         )
         val dispatcher = CommandDispatcher<Any>()
         dispatcher.register(builder.build())
@@ -85,7 +88,7 @@ class UnlinkLiteralArgumentBuilderTest {
             execute(input = "unlink", sender = steve)
 
             assertTrue(linkedPlayerRepository.linkedPlayers.isEmpty())
-            assertEquals(listOf<LocalizableComponent>(translation.unlink.success), steve.messages)
+            assertEquals(listOf(translation.unlink.success.toComponent(steve.locale)), steve.sentComponents)
         }
     }
 
@@ -97,7 +100,7 @@ class UnlinkLiteralArgumentBuilderTest {
             execute(input = "unlink Steve", sender = admin)
 
             assertTrue(linkedPlayerRepository.linkedPlayers.isEmpty())
-            assertEquals(listOf<LocalizableComponent>(translation.unlink.playerSuccess), admin.messages)
+            assertEquals(listOf(translation.unlink.playerSuccess.toComponent(admin.locale)), admin.sentComponents)
         }
     }
 }

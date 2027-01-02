@@ -6,7 +6,8 @@ import net.dv8tion.jda.api.entities.channel.concrete.TextChannel
 import net.dv8tion.jda.api.managers.channel.concrete.TextChannelManager
 import ru.astrainteractive.astralibs.localization.text.LocalizedText
 import ru.astrainteractive.astralibs.server.bridge.PlatformServer
-import ru.astrainteractive.astralibs.server.player.OnlineKPlayer
+import ru.astrainteractive.astralibs.testing.player.FakeOnlineKPlayer
+import ru.astrainteractive.astralibs.testing.server.FakePlatformServer
 import ru.astrainteractive.klibs.kstorage.api.asCachedKrate
 import ru.astrainteractive.klibs.kstorage.api.impl.DefaultMutableKrate
 import ru.astrainteractive.messagebridge.core.api.config.model.PluginTranslation
@@ -22,8 +23,9 @@ import kotlin.time.Instant
 class DiscordTopicUpdaterTest {
     private val topics = mutableListOf<String>()
     private val clock = FakeClock(Instant.fromEpochSeconds(0))
-    private val onlinePlayers = listOf(jdaFake<OnlineKPlayer>(emptyMap()), jdaFake<OnlineKPlayer>(emptyMap()))
-    private val platformServer: PlatformServer = jdaFake(mapOf("getOnlinePlayers" to onlinePlayers))
+    private val platformServer: PlatformServer = FakePlatformServer(
+        onlinePlayers = listOf(FakeOnlineKPlayer(name = "Steve"), FakeOnlineKPlayer(name = "Alex"))
+    )
     private val textChannel: TextChannel = jdaFake(mapOf("getManager" to recordingTopicManager()))
     private val translatedTopicUpdater = topicUpdater(
         PluginTranslation(

@@ -6,13 +6,13 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.test.TestResult
 import kotlinx.coroutines.test.runTest
 import ru.astrainteractive.astralibs.localization.component.LocalizableComponent
+import ru.astrainteractive.astralibs.testing.player.FakeOnlineKPlayer
 import ru.astrainteractive.klibs.kstorage.api.asCachedKrate
 import ru.astrainteractive.klibs.kstorage.api.impl.DefaultMutableKrate
 import ru.astrainteractive.messagebridge.core.api.config.model.PluginConfiguration
 import ru.astrainteractive.messagebridge.core.api.config.model.PluginTranslation
 import ru.astrainteractive.messagebridge.link.fake.FakeLinkRoleRepository
 import ru.astrainteractive.messagebridge.link.fake.FakeLinkedPlayerRepository
-import ru.astrainteractive.messagebridge.link.fake.RecordingOnlineKPlayer
 import ru.astrainteractive.messagebridge.link.model.MessengerAccount
 import ru.astrainteractive.messagebridge.link.usecase.RevokeLinkedDiscordRoleUseCase
 import ru.astrainteractive.messagebridge.messenger.api.discord.model.DiscordRoleChange
@@ -39,11 +39,11 @@ class UnlinkCommandExecutorTest {
         translationKrate = DefaultMutableKrate(factory = { translation }, loader = { null }).asCachedKrate()
     )
     private val stevieRevoke = DiscordRoleChange.Revoke(discordUserId = 42, roleId = 123456789012345678)
-    private val admin = RecordingOnlineKPlayer(
+    private val admin = FakeOnlineKPlayer(
         uuid = UUID.fromString("5e4a7f7a-0000-4000-8000-000000000001"),
         name = "Admin"
     )
-    private val steve = RecordingOnlineKPlayer(
+    private val steve = FakeOnlineKPlayer(
         uuid = UUID.fromString("5e4a7f7a-0000-4000-8000-000000000002"),
         name = "Steve"
     )
@@ -56,8 +56,8 @@ class UnlinkCommandExecutorTest {
         )
     }
 
-    private fun assertReadOnly(player: RecordingOnlineKPlayer, message: LocalizableComponent) {
-        assertEquals(listOf(message), player.messages)
+    private fun assertReadOnly(player: FakeOnlineKPlayer, message: LocalizableComponent) {
+        assertEquals(listOf(message.toComponent(player.locale)), player.sentComponents)
     }
 
     @Test
@@ -127,7 +127,7 @@ class UnlinkCommandExecutorTest {
 
             assertTrue(linkedPlayerRepository.linkedPlayers.isEmpty())
             assertReadOnly(admin, translation.unlink.playerSuccess)
-            assertTrue(steve.messages.isEmpty())
+            assertTrue(steve.sentComponents.isEmpty())
         }
     }
 

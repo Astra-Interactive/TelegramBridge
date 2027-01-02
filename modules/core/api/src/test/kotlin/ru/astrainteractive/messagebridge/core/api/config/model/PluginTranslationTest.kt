@@ -2,12 +2,23 @@
 
 package ru.astrainteractive.messagebridge.core.api.config.model
 
+import com.mojang.brigadier.CommandDispatcher
 import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.event.ClickEvent
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer
+import ru.astrainteractive.astralibs.command.api.brigadier.command.MultiplatformCommand
+import ru.astrainteractive.astralibs.command.api.exception.DefaultCommandExceptionHandler
 import ru.astrainteractive.astralibs.localization.component.LocalizableComponent
+import ru.astrainteractive.astralibs.localization.component.toPlainText
 import ru.astrainteractive.astralibs.localization.locale.MinecraftLocales
+import ru.astrainteractive.astralibs.localization.text.LocalizedText
+import ru.astrainteractive.astralibs.testing.command.FakeMultiplatformCommands
+import ru.astrainteractive.astralibs.testing.command.RecordingConsoleKCommandSender
+import ru.astrainteractive.astralibs.util.YamlStringFormat
+import ru.astrainteractive.klibs.kstorage.api.asCachedMutableKrate
+import ru.astrainteractive.klibs.kstorage.api.impl.DefaultMutableKrate
 import ru.astrainteractive.klibs.mikro.core.util.tryCast
+import ru.astrainteractive.messagebridge.core.api.permission.model.PluginPermission
 import java.util.Locale
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -31,7 +42,7 @@ class PluginTranslationTest {
     }
 
     private fun plainText(text: LocalizableComponent): String {
-        return PlainTextComponentSerializer.plainText().serialize(text.toComponent(MinecraftLocales.EN_US))
+        return text.toPlainText(MinecraftLocales.EN_US)
     }
 
     private fun hoverTextOf(text: LocalizableComponent, locale: Locale = MinecraftLocales.EN_US): String {
@@ -186,5 +197,62 @@ class PluginTranslationTest {
 
         assertEquals("Steve: $clickText", plainText(quote))
         assertEquals(emptyList(), clickEventsOf(quote))
+    }
+
+    @Test
+    fun GIVEN_yaml_with_command_error_and_reload_keys_WHEN_decoded_THEN_command_and_reload_messages_keep_keys() {
+        val yaml = YamlStringFormat()
+        val raw = """
+            command_error:
+              no_permission: "No perm"
+              wrong_usage: "Bad usage"
+              only_player_command: "Players only"
+              player_not_found: "Missing player"
+              invalid_argument: "Bad arg"
+              unknown_error: "Boom"
+            reload:
+              started: "Reloading..."
+              completed: "Done!"
+        """.trimIndent()
+
+        val decoded = yaml.decodeFromString(PluginTranslation.serializer(), raw)
+
+        assertEquals("No perm", decoded.commandError.noPermission.toPlainText())
+        assertEquals("Bad usage", decoded.commandError.wrongUsage.toPlainText())
+        assertEquals("Players only", decoded.commandError.playersOnly.toPlainText())
+        assertEquals("Missing player", decoded.commandError.playerNotFound.toPlainText())
+        assertEquals("Bad arg", decoded.commandError.invalidArgument.toPlainText())
+        assertEquals("Boom", decoded.commandError.unknownError.toPlainText())
+        assertEquals("Reloading...", decoded.reload.started.toPlainText())
+        assertEquals("Done!", decoded.reload.completed.toPlainText())
+    }
+
+    @Test
+    fun GIVEN_reloaded_translations_WHEN_command_fails_with_default_handler_THEN_reloaded_message_is_sent() {
+        val sender = RecordingConsoleKCommandSender()
+        val rawCommand = MultiplatformCommand(FakeMultiplatformCommands { sender })
+        val translationKrate = DefaultMutableKrate(
+            factory = ::PluginTranslation,
+            loader = { null }
+        ).asCachedMutableKrate()
+        val handler = DefaultCommandExceptionHandler(
+            multiplatformCommand = rawCommand,
+            messagesProvider = { translationKrate.cachedValue.commandError }
+        )
+        val command = with(rawCommand.withFailureHandler(handler::onFailure)) {
+            command("reload") {
+                runs { ctx -> ctx.requirePermission(PluginPermission.Reload) }
+            }
+        }
+        val reloadedNoPerm = LocalizedText.shared("Custom no permission")
+        translationKrate.save(
+            PluginTranslation(commandError = PluginTranslation.CommandError(noPermission = reloadedNoPerm))
+        )
+
+        val dispatcher = CommandDispatcher<Any>()
+        dispatcher.register(command)
+        dispatcher.execute("reload", Any())
+
+        assertEquals(listOf("Custom no permission"), sender.sentPlainMessages)
     }
 }
